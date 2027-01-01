@@ -1,0 +1,3657 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FANTAMORTO 2027</title>
+
+  <!-- Google Fonts: Creepster (Display), VT323 (VHS HUD/Badges), Space Grotesk (Leggibilità massima) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Creepster&family=Space+Grotesk:wght@400;500;600;700&family=VT323&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS & PALETTE HALLOWEEN ANNI '80 / VHS / FANTARPALCIO EDITION
+       ========================================================================== */
+    :root {
+      --bg-vhs: #09060c;
+      --bg-purple: #170b24;
+      --bg-card: #12091c;
+      --bg-card-hover: #1b0e29;
+      --blood-bright: #d90429;
+      --blood-dark: #9b0014;
+      --pumpkin: #ff7a00;
+      --miasma: #39ff14;
+      --ectoplasm: #a855f7;
+      --ectoplasm-bg: rgba(168, 85, 247, 0.14);
+      --gold: #ffd166;
+      --crt-cream: #f4efe6;
+      --crt-muted: #c2b8cc;
+      --border-subtle: rgba(244, 239, 230, 0.14);
+      --border-blood: rgba(217, 4, 41, 0.55);
+      --border-miasma: rgba(57, 255, 20, 0.45);
+      --radius-sm: 6px;
+      --radius-md: 12px;
+      --radius-lg: 18px;
+      --shadow-glow-red: 0 0 22px rgba(217, 4, 41, 0.3);
+      --shadow-glow-green: 0 0 18px rgba(57, 255, 20, 0.25);
+      --font-display: 'Creepster', cursive;
+      --font-mono: 'VT323', monospace;
+      --font-body: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+      --nav-offset: 130px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg-vhs);
+      color: var(--crt-cream);
+      font-family: var(--font-body);
+      line-height: 1.6;
+    }
+
+    /* Offset dinamico per ancoraggi: evita che i titoli finiscano sotto la linea rossa su mobile */
+    [id] {
+      scroll-margin-top: var(--nav-offset, 130px);
+    }
+
+    #top {
+      scroll-margin-top: 0;
+    }
+
+    @keyframes ruleJumpGlow {
+      0% { box-shadow: 0 0 0 0 rgba(57, 255, 20, 0.85); border-color: var(--miasma); }
+      50% { box-shadow: 0 0 26px 4px rgba(255, 122, 0, 0.75); border-color: var(--pumpkin); }
+      100% { box-shadow: 0 0 0 0 rgba(57, 255, 20, 0); }
+    }
+
+    .rule-jump-highlight {
+      animation: ruleJumpGlow 1.7s ease-out;
+    }
+
+    body {
+      background:
+        radial-gradient(circle at 12% 10%, rgba(155, 0, 20, 0.16), transparent 36%),
+        radial-gradient(circle at 88% 22%, rgba(57, 255, 20, 0.07), transparent 32%),
+        radial-gradient(circle at 50% 80%, rgba(255, 107, 0, 0.07), transparent 40%),
+        var(--bg-vhs);
+      color: var(--crt-cream);
+      overflow-x: hidden;
+      min-height: 100vh;
+      position: relative;
+    }
+
+    /* ==========================================================================
+       EFFETTI VHS (SCANLINES, VIGNETTE, TRACKING GLITCH) - DISATTIVABILI
+       ========================================================================== */
+    .vhs-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 900;
+      background:
+        repeating-linear-gradient(
+          0deg,
+          rgba(0, 0, 0, 0.14) 0px,
+          rgba(0, 0, 0, 0.14) 1px,
+          transparent 1px,
+          transparent 3px
+        ),
+        radial-gradient(circle at center, transparent 58%, rgba(5, 2, 8, 0.62) 100%);
+      transition: opacity 0.25s ease;
+    }
+
+    body.vhs-off .vhs-overlay {
+      opacity: 0;
+    }
+
+    body.vhs-off * {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+    }
+
+    body.tracking-glitch {
+      animation: trackingDistort 0.65s steps(3, end);
+    }
+
+    @keyframes trackingDistort {
+      0% { transform: skewX(0deg) translateX(0); filter: hue-rotate(0deg); }
+      20% { transform: skewX(4deg) translateX(-6px); filter: hue-rotate(35deg) contrast(1.3); }
+      40% { transform: skewX(-5deg) translateX(8px); filter: hue-rotate(-30deg) saturate(1.8); }
+      65% { transform: skewX(2deg) translateX(-4px); filter: contrast(1.2); }
+      100% { transform: skewX(0deg) translateX(0); filter: hue-rotate(0deg); }
+    }
+
+    @keyframes blinkRec {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0.15; }
+    }
+
+    @keyframes pulseDanger {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(217, 4, 41, 0.6); }
+      50% { box-shadow: 0 0 18px 4px rgba(217, 4, 41, 0.45); }
+    }
+
+    /* ==========================================================================
+       DECORAZIONI SANGUE AI MARGINI (NON COPRONO MAI IL TESTO)
+       ========================================================================== */
+    .blood-splatter-left,
+    .blood-splatter-right {
+      position: fixed;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.22;
+    }
+    .blood-splatter-left {
+      top: 32%;
+      left: -28px;
+      width: 110px;
+    }
+    .blood-splatter-right {
+      bottom: 18%;
+      right: -28px;
+      width: 120px;
+      transform: scaleX(-1);
+    }
+
+    /* ==========================================================================
+       NAVBAR STICKY
+       ========================================================================== */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 800;
+      background: rgba(9, 6, 12, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 2px solid var(--border-blood);
+      padding: 0.65rem 1rem;
+    }
+
+    .nav-inner {
+      max-width: 1160px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+    }
+
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      text-decoration: none;
+      color: var(--crt-cream);
+    }
+
+    .nav-brand-title {
+      font-family: var(--font-display);
+      font-size: 1.55rem;
+      letter-spacing: 1.5px;
+      color: var(--blood-bright);
+      text-shadow: -1.5px 0 0 rgba(0, 240, 255, 0.55), 1.5px 0 0 rgba(255, 30, 66, 0.7), 0 0 12px rgba(217, 4, 41, 0.5);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      flex-wrap: wrap;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: var(--crt-cream);
+      font-family: var(--font-mono);
+      font-size: 1.05rem;
+      padding: 0.28rem 0.55rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      transition: all 0.2s ease;
+    }
+
+    .nav-links a:hover,
+    .nav-links a:focus-visible {
+      color: var(--miasma);
+      border-color: var(--border-miasma);
+      background: rgba(57, 255, 20, 0.08);
+    }
+
+    .nav-links a.nav-highlight-rosa {
+      color: var(--pumpkin);
+      border-color: rgba(255, 122, 0, 0.5);
+      background: rgba(255, 122, 0, 0.14);
+      font-weight: bold;
+    }
+
+    .nav-links a.nav-highlight-calc {
+      color: var(--miasma);
+      border-color: var(--border-miasma);
+      background: rgba(57, 255, 20, 0.12);
+      font-weight: bold;
+    }
+
+    .nav-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .btn-vhs-toggle {
+      font-family: var(--font-mono);
+      font-size: 1.02rem;
+      cursor: pointer;
+      padding: 0.32rem 0.7rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--miasma);
+      background: rgba(57, 255, 20, 0.12);
+      color: var(--miasma);
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .btn-vhs-toggle.off {
+      border-color: var(--crt-muted);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--crt-muted);
+    }
+
+    .btn-vhs-toggle:hover {
+      transform: translateY(-1px);
+    }
+
+    /* ==========================================================================
+       HERO + VHS HUD + GOCCE DI SANGUE SVG
+       ========================================================================== */
+    .hero-wrapper {
+      position: relative;
+      background: linear-gradient(180deg, #1b0b2b 0%, #100618 78%, #09060c 100%);
+      border-bottom: 3px solid var(--blood-dark);
+      z-index: 10;
+    }
+
+    .hero {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 1.25rem 1rem 3.2rem;
+    }
+
+    .vhs-hud {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      font-family: var(--font-mono);
+      font-size: 1.15rem;
+      letter-spacing: 1px;
+      background: rgba(9, 6, 12, 0.78);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 0.5rem 0.9rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .hud-group {
+      display: flex;
+      align-items: center;
+      gap: 0.9rem;
+      flex-wrap: wrap;
+    }
+
+    .rec-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      color: var(--blood-bright);
+      font-weight: bold;
+    }
+
+    .rec-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: var(--blood-bright);
+      box-shadow: 0 0 10px var(--blood-bright);
+      animation: blinkRec 1.1s infinite;
+    }
+
+    .hud-badge {
+      color: var(--crt-cream);
+      opacity: 0.9;
+    }
+
+    .hud-clock {
+      color: var(--pumpkin);
+    }
+
+    .btn-tracking {
+      font-family: var(--font-mono);
+      font-size: 1.05rem;
+      background: rgba(255, 107, 0, 0.14);
+      color: var(--pumpkin);
+      border: 1px solid var(--pumpkin);
+      padding: 0.2rem 0.65rem;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-tracking:hover {
+      background: var(--pumpkin);
+      color: #09060c;
+    }
+
+    .hero-content {
+      text-align: center;
+      max-width: 860px;
+      margin: 0 auto;
+    }
+
+    .hero-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 1.2rem;
+      color: var(--miasma);
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      margin-bottom: 0.45rem;
+    }
+
+    .hero-title {
+      font-family: var(--font-display);
+      font-size: clamp(3rem, 7.5vw, 5.4rem);
+      line-height: 1.04;
+      letter-spacing: 3px;
+      color: var(--crt-cream);
+      text-shadow:
+        -3px 0 0 rgba(0, 240, 255, 0.55),
+        3px 0 0 rgba(255, 30, 66, 0.8),
+        0 4px 0 var(--blood-dark),
+        0 0 28px rgba(217, 4, 41, 0.6);
+      margin-bottom: 0.7rem;
+    }
+
+    .hero-title span {
+      color: var(--blood-bright);
+    }
+
+    .hero-subtitle {
+      font-size: 1.15rem;
+      color: var(--crt-muted);
+      max-width: 680px;
+      margin: 0 auto 1.65rem;
+      letter-spacing: 0.4px;
+    }
+
+    /* 4 KPI Cards */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 0.9rem;
+      margin: 0 auto 1.8rem;
+      max-width: 920px;
+    }
+
+    .kpi-card {
+      background: rgba(18, 9, 28, 0.88);
+      border: 1px solid var(--border-subtle);
+      border-top: 3px solid var(--pumpkin);
+      border-radius: var(--radius-md);
+      padding: 0.95rem 0.85rem;
+      text-align: center;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .kpi-card:hover {
+      transform: translateY(-2px);
+    }
+
+    .kpi-card:nth-child(2) { border-top-color: var(--blood-bright); }
+    .kpi-card:nth-child(3) { border-top-color: var(--miasma); }
+    .kpi-card:nth-child(4) { border-top-color: var(--gold); }
+
+    .kpi-value {
+      font-family: var(--font-mono);
+      font-size: 1.8rem;
+      line-height: 1.1;
+      color: var(--crt-cream);
+      margin-bottom: 0.2rem;
+    }
+
+    .kpi-label {
+      font-size: 0.86rem;
+      color: var(--crt-muted);
+    }
+
+    .hero-actions {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 0.8rem;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      padding: 0.72rem 1.3rem;
+      border-radius: var(--radius-sm);
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: 0.96rem;
+      text-decoration: none;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: all 0.2s ease;
+    }
+
+    .btn-primary {
+      background: var(--blood-bright);
+      color: #fff;
+      box-shadow: var(--shadow-glow-red);
+    }
+
+    .btn-primary:hover {
+      background: #f01339;
+      transform: translateY(-2px);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 107, 0, 0.14);
+      color: var(--pumpkin);
+      border-color: var(--pumpkin);
+    }
+
+    .btn-secondary:hover {
+      background: var(--pumpkin);
+      color: #09060c;
+      transform: translateY(-2px);
+    }
+
+    .btn-miasma {
+      background: rgba(57, 255, 20, 0.12);
+      color: var(--miasma);
+      border-color: var(--miasma);
+    }
+
+    .btn-miasma:hover {
+      background: var(--miasma);
+      color: #09060c;
+      transform: translateY(-2px);
+    }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--crt-cream);
+      border-color: var(--border-subtle);
+    }
+
+    .btn-ghost:hover {
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    .blood-drips {
+      position: absolute;
+      bottom: -36px;
+      left: 0;
+      width: 100%;
+      height: 38px;
+      pointer-events: none;
+      z-index: 15;
+      overflow: hidden;
+    }
+
+    /* ==========================================================================
+       CONTENITORE PRINCIPALE & BARRA CONTROLLI REGOLAMENTO
+       ========================================================================== */
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 3.2rem 1rem 4rem;
+      position: relative;
+      z-index: 10;
+    }
+
+    .global-controls {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 1rem 1.15rem;
+      margin-bottom: 2.2rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.85rem;
+    }
+
+    .search-box {
+      flex: 1 1 280px;
+      position: relative;
+    }
+
+    .search-box input {
+      width: 100%;
+      background: #09060c;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 0.68rem 1rem 0.68rem 2.4rem;
+      color: var(--crt-cream);
+      font-family: var(--font-body);
+      font-size: 0.96rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .search-box input:focus {
+      border-color: var(--pumpkin);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 0.8rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--pumpkin);
+      font-size: 1rem;
+      pointer-events: none;
+    }
+
+    .control-buttons {
+      display: flex;
+      gap: 0.55rem;
+      flex-wrap: wrap;
+    }
+
+    .search-status {
+      width: 100%;
+      font-family: var(--font-mono);
+      font-size: 1.05rem;
+      color: var(--miasma);
+      display: none;
+    }
+
+    /* ==========================================================================
+       SEZIONI TAPE (ARTICOLI DEL REGOLAMENTO)
+       ========================================================================== */
+    .tape-section {
+      background: linear-gradient(180deg, rgba(23, 11, 36, 0.86) 0%, rgba(15, 7, 24, 0.94) 100%);
+      border: 1px solid var(--border-subtle);
+      border-left: 5px solid var(--blood-bright);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem 1.4rem;
+      margin-bottom: 2.4rem;
+      scroll-margin-top: var(--nav-offset, 130px);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    .tape-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 1.15rem;
+      padding-bottom: 0.9rem;
+      border-bottom: 1px dashed var(--border-subtle);
+    }
+
+    .tape-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-family: var(--font-mono);
+      font-size: 1.15rem;
+      color: #09060c;
+      background: var(--pumpkin);
+      padding: 0.15rem 0.65rem;
+      border-radius: 4px;
+      font-weight: bold;
+      margin-bottom: 0.45rem;
+    }
+
+    .tape-title {
+      font-size: clamp(1.35rem, 2.8vw, 1.75rem);
+      font-weight: 700;
+      color: var(--crt-cream);
+      line-height: 1.25;
+    }
+
+    .tape-irony {
+      font-family: var(--font-mono);
+      font-size: 1.1rem;
+      color: var(--crt-muted);
+      margin-top: 0.2rem;
+    }
+
+    .tape-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+
+    .tag {
+      font-family: var(--font-mono);
+      font-size: 0.98rem;
+      padding: 0.18rem 0.55rem;
+      border-radius: 4px;
+      background: rgba(244, 239, 230, 0.08);
+      border: 1px solid var(--border-subtle);
+      color: var(--crt-cream);
+    }
+
+    .tag.red { border-color: var(--border-blood); color: #ff758f; background: rgba(217, 4, 41, 0.12); }
+    .tag.green { border-color: var(--border-miasma); color: var(--miasma); background: rgba(57, 255, 20, 0.08); }
+    .tag.orange { border-color: rgba(255, 107, 0, 0.5); color: var(--pumpkin); background: rgba(255, 107, 0, 0.1); }
+
+    /* ==========================================================================
+       CLAUSOLE INTERATTIVE (ACCORDION CARDS CON SOLA FRECCIA)
+       ========================================================================== */
+    .clause-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.75rem;
+    }
+
+    .clause-card {
+      background: rgba(9, 6, 12, 0.76);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+    }
+
+    .clause-card:hover {
+      border-color: rgba(255, 122, 0, 0.55);
+      background: rgba(23, 11, 36, 0.85);
+    }
+
+    .clause-card.open {
+      border-color: var(--pumpkin);
+      box-shadow: 0 0 18px rgba(255, 122, 0, 0.2);
+    }
+
+    .clause-card.hidden-by-search {
+      display: none;
+    }
+
+    .clause-trigger {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--crt-cream);
+      padding: 0.95rem 1.1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      text-align: left;
+      cursor: pointer;
+      font-family: var(--font-body);
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
+    .clause-trigger:hover {
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .clause-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+    }
+
+    .clause-num {
+      font-family: var(--font-mono);
+      font-size: 1.05rem;
+      background: rgba(217, 4, 41, 0.2);
+      color: #ff8fa3;
+      border: 1px solid var(--border-blood);
+      padding: 0.05rem 0.45rem;
+      border-radius: 4px;
+    }
+
+    .clause-chevron {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: rgba(255, 122, 0, 0.12);
+      border: 1px solid rgba(255, 122, 0, 0.4);
+      color: var(--pumpkin);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: transform 0.25s ease, background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .clause-trigger:hover .clause-chevron {
+      background: rgba(255, 122, 0, 0.25);
+    }
+
+    .clause-card.open .clause-chevron {
+      transform: rotate(180deg);
+      background: rgba(57, 255, 20, 0.16);
+      border-color: var(--miasma);
+      color: var(--miasma);
+    }
+
+    .clause-body {
+      display: none;
+      padding: 0 1.15rem 1.1rem;
+      border-top: 1px solid rgba(244, 239, 230, 0.08);
+      color: var(--crt-cream);
+      font-size: 0.97rem;
+    }
+
+    .clause-card.open .clause-body {
+      display: block;
+      animation: fadeSlide 0.22s ease;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .clause-body p {
+      margin-top: 0.75rem;
+    }
+
+    .clause-body ul {
+      margin: 0.65rem 0 0.2rem 1.25rem;
+    }
+
+    .clause-body li {
+      margin-bottom: 0.4rem;
+    }
+
+    .clause-body strong {
+      color: #fff;
+    }
+
+    /* ==========================================================================
+       TIMELINE VISIVA (ART. 2) & HIGHLIGHT BOXES (ART. 3, ART. 7)
+       ========================================================================== */
+    .timeline-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 0.85rem;
+      margin-bottom: 1.2rem;
+    }
+
+    .step-card {
+      background: rgba(9, 6, 12, 0.65);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 0.95rem;
+      position: relative;
+    }
+
+    .step-num {
+      font-family: var(--font-mono);
+      font-size: 1.15rem;
+      color: var(--miasma);
+      margin-bottom: 0.2rem;
+    }
+
+    .step-title {
+      font-weight: 700;
+      margin-bottom: 0.25rem;
+    }
+
+    .step-desc {
+      font-size: 0.88rem;
+      color: var(--crt-muted);
+    }
+
+    .highlight-banner {
+      background: linear-gradient(90deg, rgba(217, 4, 41, 0.18), rgba(255, 107, 0, 0.15));
+      border: 1px solid var(--pumpkin);
+      border-radius: var(--radius-md);
+      padding: 0.95rem 1.15rem;
+      margin-bottom: 1.15rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .highlight-banner-title {
+      font-family: var(--font-mono);
+      font-size: 1.35rem;
+      color: var(--pumpkin);
+      letter-spacing: 1px;
+    }
+
+    /* ==========================================================================
+       FORMULA CRT & TABELLE ART. 5
+       ========================================================================== */
+    .crt-formula {
+      background: #050a05;
+      border: 2px solid var(--miasma);
+      border-radius: var(--radius-md);
+      padding: 1.1rem 1.25rem;
+      margin-bottom: 1.3rem;
+      font-family: var(--font-mono);
+      font-size: clamp(1.15rem, 2.3vw, 1.48rem);
+      color: var(--miasma);
+      text-align: center;
+      box-shadow: var(--shadow-glow-green);
+      letter-spacing: 0.5px;
+    }
+
+    .tabs-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-bottom: 1rem;
+    }
+
+    .tab-btn {
+      font-family: var(--font-mono);
+      font-size: 1.08rem;
+      padding: 0.45rem 0.9rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background: rgba(9, 6, 12, 0.7);
+      color: var(--crt-muted);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .tab-btn.active {
+      background: var(--blood-bright);
+      border-color: var(--blood-bright);
+      color: #fff;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+      animation: fadeSlide 0.2s ease;
+    }
+
+    .data-table-wrap {
+      overflow-x: auto;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+    }
+
+    table.vhs-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: rgba(9, 6, 12, 0.8);
+      font-size: 0.95rem;
+    }
+
+    table.vhs-table th,
+    table.vhs-table td {
+      padding: 0.72rem 0.95rem;
+      text-align: left;
+      border-bottom: 1px solid rgba(244, 239, 230, 0.08);
+    }
+
+    table.vhs-table th {
+      background: rgba(217, 4, 41, 0.16);
+      font-family: var(--font-mono);
+      font-size: 1.1rem;
+      color: var(--pumpkin);
+      letter-spacing: 0.6px;
+    }
+
+    table.vhs-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .pts-pill {
+      font-family: var(--font-mono);
+      font-size: 1.15rem;
+      padding: 0.1rem 0.5rem;
+      border-radius: 4px;
+      background: rgba(57, 255, 20, 0.12);
+      color: var(--miasma);
+      display: inline-block;
+    }
+
+    .pts-pill.neg {
+      background: rgba(217, 4, 41, 0.2);
+      color: #ff758f;
+    }
+
+    /* ==========================================================================
+       CARTE VHS BONUS & MALUS (ART. 6)
+       ========================================================================== */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 0.85rem;
+      margin-bottom: 1.4rem;
+    }
+
+    .vhs-card {
+      background: rgba(9, 6, 12, 0.82);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-miasma);
+      padding: 0.95rem;
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .vhs-card.malus {
+      border-color: var(--border-blood);
+    }
+
+    .vhs-card:hover {
+      transform: translateY(-2px);
+    }
+
+    .vhs-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.5rem;
+    }
+
+    .vhs-card-name {
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--crt-cream);
+    }
+
+    .vhs-card-hint {
+      font-family: var(--font-mono);
+      font-size: 0.95rem;
+      color: var(--crt-muted);
+      margin-top: 0.35rem;
+    }
+
+    .vhs-card-desc {
+      display: none;
+      margin-top: 0.65rem;
+      padding-top: 0.65rem;
+      border-top: 1px dashed var(--border-subtle);
+      font-size: 0.92rem;
+      color: var(--crt-cream);
+    }
+
+    .vhs-card.open .vhs-card-desc {
+      display: block;
+    }
+
+    .vhs-card.open .vhs-card-hint {
+      display: none;
+    }
+
+    /* ==========================================================================
+       WIDGETS INTERATTIVI (VERIFICATORE ROSA & CALCOLATORE PUNTEGGIO)
+       ========================================================================== */
+    .widget-box {
+      margin-top: 1.5rem;
+      background: #0c0612;
+      border: 2px solid var(--pumpkin);
+      border-radius: var(--radius-md);
+      padding: 1.25rem;
+    }
+
+    .widget-box.calc-box {
+      border-color: var(--miasma);
+    }
+
+    .widget-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .widget-title {
+      font-family: var(--font-mono);
+      font-size: 1.5rem;
+      color: var(--pumpkin);
+      letter-spacing: 1px;
+    }
+
+    .calc-box .widget-title {
+      color: var(--miasma);
+    }
+
+    /* Barra Livello Sangue (Salary Cap 950) */
+    .blood-meter-wrap {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border-subtle);
+      border-radius: 999px;
+      height: 24px;
+      overflow: hidden;
+      margin: 0.5rem 0 0.75rem;
+      position: relative;
+    }
+
+    .blood-meter-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--miasma), #a6ff00);
+      transition: width 0.25s ease, background 0.25s ease;
+    }
+
+    .blood-meter-fill.warning {
+      background: linear-gradient(90deg, var(--pumpkin), #ff9e00);
+    }
+
+    .blood-meter-fill.danger {
+      background: linear-gradient(90deg, var(--blood-dark), var(--blood-bright));
+      animation: pulseDanger 1s infinite;
+    }
+
+    .checklist-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .check-pill {
+      font-family: var(--font-mono);
+      font-size: 1.02rem;
+      padding: 0.25rem 0.65rem;
+      border-radius: 6px;
+      border: 1px solid var(--border-blood);
+      background: rgba(217, 4, 41, 0.14);
+      color: #ff8fa3;
+    }
+
+    .check-pill.ok {
+      border-color: var(--border-miasma);
+      background: rgba(57, 255, 20, 0.12);
+      color: var(--miasma);
+    }
+
+    .roster-table-wrap {
+      overflow-x: auto;
+    }
+
+    .roster-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 600px;
+    }
+
+    .roster-table th,
+    .roster-table td {
+      padding: 0.42rem 0.45rem;
+      border-bottom: 1px solid rgba(244, 239, 230, 0.08);
+      text-align: left;
+    }
+
+    .roster-table th {
+      font-family: var(--font-mono);
+      color: var(--crt-muted);
+      font-size: 1rem;
+    }
+
+    .roster-input,
+    .roster-select,
+    .calc-input,
+    .calc-select {
+      width: 100%;
+      background: #170b24;
+      border: 1px solid var(--border-subtle);
+      color: var(--crt-cream);
+      border-radius: 5px;
+      padding: 0.42rem 0.55rem;
+      font-family: var(--font-body);
+      font-size: 0.9rem;
+    }
+
+    .roster-input:focus,
+    .roster-select:focus,
+    .calc-input:focus,
+    .calc-select:focus {
+      outline: none;
+      border-color: var(--pumpkin);
+    }
+
+    .row-error td {
+      background: rgba(217, 4, 41, 0.14);
+    }
+
+    .row-error .roster-input,
+    .row-error .roster-select,
+    .bench-row.row-error {
+      border-color: var(--blood-bright) !important;
+      animation: pulseDanger 1.2s infinite;
+    }
+
+    .diagnostics-box {
+      display: none;
+      margin-top: 1rem;
+      background: rgba(35, 6, 14, 0.92);
+      border: 2px solid var(--blood-bright);
+      border-radius: var(--radius-md);
+      padding: 0.95rem 1.1rem;
+      box-shadow: var(--shadow-glow-red);
+    }
+
+    .diagnostics-box.show {
+      display: block;
+    }
+
+    .diagnostics-title {
+      font-family: var(--font-mono);
+      font-size: 1.3rem;
+      color: #ff758f;
+      margin-bottom: 0.45rem;
+      letter-spacing: 0.5px;
+    }
+
+    .diagnostics-list {
+      margin-left: 1.2rem;
+      font-size: 0.92rem;
+      color: var(--crt-cream);
+    }
+
+    .diagnostics-list li {
+      margin-bottom: 0.25rem;
+    }
+
+    /* Rigo dedicato Panchinaro (Riserva Bonus - Escluso dal Salary Cap) */
+    .bench-row {
+      margin-top: 1rem;
+      background: linear-gradient(135deg, rgba(168, 85, 247, 0.16) 0%, rgba(28, 12, 46, 0.92) 100%);
+      border: 2px dashed var(--ectoplasm);
+      border-radius: var(--radius-md);
+      padding: 0.95rem 1rem;
+      box-shadow: 0 0 18px rgba(168, 85, 247, 0.18);
+    }
+
+    .bench-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 0.7rem;
+    }
+
+    .bench-badge {
+      font-family: var(--font-mono);
+      font-size: 1.12rem;
+      background: var(--ectoplasm);
+      color: #09060c;
+      font-weight: bold;
+      padding: 0.12rem 0.6rem;
+      border-radius: 4px;
+      letter-spacing: 0.5px;
+    }
+
+    .bench-note {
+      font-family: var(--font-mono);
+      font-size: 1rem;
+      color: #e9d5ff;
+    }
+
+    .bench-grid {
+      display: grid;
+      grid-template-columns: 2fr 105px 1.6fr;
+      gap: 0.6rem;
+    }
+
+    .bench-grid .roster-input,
+    .bench-grid .roster-select {
+      border-color: rgba(168, 85, 247, 0.55);
+      background: rgba(9, 6, 12, 0.8);
+    }
+
+    .bench-grid .roster-input:focus,
+    .bench-grid .roster-select:focus {
+      border-color: var(--ectoplasm);
+    }
+
+    .roster-actions-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      margin-top: 1.1rem;
+      align-items: center;
+    }
+
+    .squad-name-wrap {
+      margin-bottom: 1rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.75rem;
+      background: rgba(23, 11, 36, 0.65);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 0.7rem 0.9rem;
+    }
+
+    .squad-name-wrap label {
+      font-family: var(--font-mono);
+      font-size: 1.15rem;
+      color: var(--pumpkin);
+      white-space: nowrap;
+    }
+
+    .squad-name-wrap input {
+      flex: 1 1 220px;
+    }
+
+    .copy-feedback-box {
+      display: none;
+      margin-top: 1rem;
+      background: rgba(9, 6, 12, 0.9);
+      border: 1px solid var(--miasma);
+      border-radius: var(--radius-sm);
+      padding: 0.85rem 1rem;
+    }
+
+    .copy-feedback-box.error {
+      border-color: var(--blood-bright);
+    }
+
+    .copy-preview-pre {
+      margin-top: 0.65rem;
+      background: #050805;
+      border: 1px dashed rgba(57, 255, 20, 0.35);
+      border-radius: 6px;
+      padding: 0.75rem;
+      font-family: var(--font-mono);
+      font-size: 1rem;
+      color: var(--crt-cream);
+      white-space: pre-wrap;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    /* Calcolatore */
+    .calc-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 0.9rem;
+      margin-bottom: 1.1rem;
+    }
+
+    .calc-group {
+      background: rgba(23, 11, 36, 0.65);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 0.8rem;
+    }
+
+    .calc-label {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 1.1rem;
+      color: var(--pumpkin);
+      margin-bottom: 0.4rem;
+    }
+
+    .calc-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .calc-label-row .calc-label {
+      margin-bottom: 0;
+    }
+
+    .age-row {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .age-row input[type="range"] {
+      flex: 1;
+      accent-color: var(--blood-bright);
+    }
+
+    .age-row input[type="number"] {
+      width: 78px;
+      text-align: center;
+    }
+
+    .calc-checks {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(255px, 1fr));
+      gap: 0.55rem;
+      margin-bottom: 1rem;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      padding: 0.48rem 0.65rem;
+      font-size: 0.88rem;
+    }
+
+    .check-item-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.48rem;
+      cursor: pointer;
+      flex: 1 1 auto;
+    }
+
+    .check-item.malus-chk {
+      border-color: rgba(217, 4, 41, 0.35);
+    }
+
+    .rule-refs {
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.3rem;
+    }
+
+    .rule-ref-link {
+      font-family: var(--font-mono);
+      font-size: 0.92rem;
+      line-height: 1.1;
+      padding: 0.14rem 0.44rem;
+      border-radius: 4px;
+      border: 1px solid rgba(255, 122, 0, 0.5);
+      background: rgba(255, 122, 0, 0.12);
+      color: var(--pumpkin);
+      text-decoration: none;
+      white-space: nowrap;
+      transition: all 0.18s ease;
+    }
+
+    .rule-ref-link:hover,
+    .rule-ref-link:focus-visible {
+      background: var(--pumpkin);
+      color: #09060c;
+      border-color: var(--pumpkin);
+    }
+
+    .malus-chk .rule-ref-link {
+      border-color: var(--border-blood);
+      background: rgba(217, 4, 41, 0.14);
+      color: #ff8fa3;
+    }
+
+    .malus-chk .rule-ref-link:hover,
+    .malus-chk .rule-ref-link:focus-visible {
+      background: var(--blood-bright);
+      color: #fff;
+      border-color: var(--blood-bright);
+    }
+
+    /* LED Display Calcolatore */
+    .led-display {
+      background: #040904;
+      border: 2px solid var(--miasma);
+      border-radius: var(--radius-md);
+      padding: 1rem 1.2rem;
+      box-shadow: var(--shadow-glow-green);
+      font-family: var(--font-mono);
+    }
+
+    .led-line {
+      font-size: 1.15rem;
+      color: var(--miasma);
+      margin-bottom: 0.35rem;
+    }
+
+    .led-total {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 0.65rem;
+      padding-top: 0.65rem;
+      border-top: 1px dashed rgba(57, 255, 20, 0.35);
+      font-size: clamp(1.45rem, 3.2vw, 2.15rem);
+      color: #fff;
+      text-shadow: 0 0 12px rgba(57, 255, 20, 0.6);
+    }
+
+    #ledFinalTotal {
+      color: var(--miasma);
+      font-weight: bold;
+    }
+
+    /* Modal Fake News */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 2, 10, 0.85);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 950;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      max-width: 500px;
+      width: 100%;
+      background: #14071a;
+      border: 2px solid var(--blood-bright);
+      border-radius: var(--radius-md);
+      padding: 1.4rem;
+      text-align: center;
+      box-shadow: 0 0 36px rgba(217, 4, 41, 0.55);
+    }
+
+    .modal-bars {
+      height: 14px;
+      border-radius: 4px;
+      margin-bottom: 1rem;
+      background: linear-gradient(
+        90deg,
+        #fff 0% 14%,
+        #ffe600 14% 28%,
+        #00f0ff 28% 42%,
+        #39ff14 42% 57%,
+        #ff00cc 57% 71%,
+        #d90429 71% 85%,
+        #0033ff 85% 100%
+      );
+    }
+
+    .modal-title {
+      font-family: var(--font-mono);
+      font-size: 1.8rem;
+      color: var(--blood-bright);
+      margin-bottom: 0.45rem;
+      letter-spacing: 1px;
+    }
+
+    /* Toast VHS */
+    .vhs-toast {
+      position: fixed;
+      bottom: 1.25rem;
+      right: 1.25rem;
+      z-index: 960;
+      background: #0d1a0d;
+      border: 2px solid var(--miasma);
+      color: var(--miasma);
+      font-family: var(--font-mono);
+      font-size: 1.15rem;
+      padding: 0.7rem 1.15rem;
+      border-radius: var(--radius-sm);
+      box-shadow: var(--shadow-glow-green);
+      opacity: 0;
+      transform: translateY(16px);
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      max-width: calc(100vw - 2rem);
+    }
+
+    .vhs-toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .vhs-toast.error {
+      background: #22060c;
+      border-color: var(--blood-bright);
+      color: #ff8fa3;
+      box-shadow: var(--shadow-glow-red);
+    }
+
+    /* Footer */
+    footer {
+      border-top: 2px solid var(--border-blood);
+      background: rgba(9, 6, 12, 0.92);
+      padding: 2.2rem 1rem 2.6rem;
+      text-align: center;
+      position: relative;
+      z-index: 10;
+    }
+
+    .footer-minimal {
+      margin-top: 1rem;
+      font-family: var(--font-mono);
+      font-size: 1.1rem;
+      color: var(--crt-muted);
+      letter-spacing: 1.5px;
+    }
+
+    /* ==========================================================================
+       RESPONSIVE SMARTPHONE
+       ========================================================================== */
+    @media (max-width: 720px) {
+      .navbar {
+        padding: 0.55rem 0.75rem;
+      }
+      .nav-brand-title {
+        font-size: 1.38rem;
+      }
+      .nav-links {
+        width: 100%;
+        gap: 0.28rem;
+      }
+      .nav-links a {
+        font-size: 0.96rem;
+        padding: 0.24rem 0.45rem;
+      }
+      .tape-section {
+        padding: 1.15rem 0.95rem;
+      }
+      .bench-grid {
+        grid-template-columns: 1fr;
+      }
+      .blood-splatter-left,
+      .blood-splatter-right {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body id="top">
+  <!-- Overlay VHS disattivabile -->
+  <div class="vhs-overlay" aria-hidden="true"></div>
+
+  <!-- Schizzi sangue decorativi ai margini -->
+  <svg class="blood-splatter-left" viewBox="0 0 120 220" fill="none" aria-hidden="true">
+    <path d="M0 20 C35 28, 42 52, 22 72 C48 80, 62 110, 32 132 C55 148, 30 190, 0 205 Z" fill="#9b0014"/>
+    <circle cx="66" cy="58" r="8" fill="#d90429"/>
+    <circle cx="78" cy="118" r="5" fill="#9b0014"/>
+    <circle cx="52" cy="176" r="10" fill="#d90429"/>
+  </svg>
+  <svg class="blood-splatter-right" viewBox="0 0 120 220" fill="none" aria-hidden="true">
+    <path d="M0 20 C35 28, 42 52, 22 72 C48 80, 62 110, 32 132 C55 148, 30 190, 0 205 Z" fill="#9b0014"/>
+    <circle cx="66" cy="58" r="8" fill="#d90429"/>
+    <circle cx="78" cy="118" r="5" fill="#9b0014"/>
+  </svg>
+
+  <!-- ========================================================================
+       NAVBAR STICKY (ROSA & CALCOLATORE PRIMI DUE A SINISTRA, POI TAPE 01-07)
+       ======================================================================== -->
+  <header class="navbar">
+    <div class="nav-inner">
+      <a href="#top" class="nav-brand">
+        <span class="nav-brand-title">FANTAMORTO 2027</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Navigazione regolamento">
+        <a href="#verificatore-rosa" class="nav-highlight-rosa">🩸 Rosa</a>
+        <a href="#calcolatore" class="nav-highlight-calc">🧮 Calcolatore</a>
+        <a href="#tape-01">Rose</a>
+        <a href="#tape-02">Liste</a>
+        <a href="#tape-03">Riparazione</a>
+        <a href="#tape-04">Convalida</a>
+        <a href="#tape-05">Punteggi</a>
+        <a href="#tape-06">Bonus/Malus</a>
+        <a href="#tape-07">Classifica</a>
+      </nav>
+
+      <div class="nav-controls">
+        <button id="vhsToggleBtn" class="btn-vhs-toggle" type="button" aria-pressed="true">📼 VHS FX: ON</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       HERO + VHS HUD + GOCCE DI SANGUE
+       ======================================================================== -->
+  <section class="hero-wrapper">
+    <div class="hero">
+      <div class="vhs-hud" aria-label="Stato videoregistratore">
+        <div class="hud-group">
+          <span class="rec-indicator"><span class="rec-dot"></span> REC</span>
+          <span class="hud-badge">PLAY ▶ SP</span>
+          <span class="hud-badge">CH-03 // FANTARPALCIO</span>
+        </div>
+        <div class="hud-group">
+          <span id="vhsClock" class="hud-clock">-- --- ---- 00:00:00</span>
+          <button id="trackingBtn" class="btn-tracking" type="button">TRACKING ⏶</button>
+        </div>
+      </div>
+
+      <div class="hero-content">
+        <div class="hero-eyebrow">FANTARPALCIO EDITION</div>
+        <h1 class="hero-title">FANTAMORTO <span>2027</span></h1>
+        <p class="hero-subtitle">Il regolamento ufficiale</p>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-value">12 + 1</div>
+            <div class="kpi-label">Titolari + 1 Panchinaro</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-value">950 ANNI</div>
+            <div class="kpi-label">Salary Cap Anagrafico</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-value">×1,50</div>
+            <div class="kpi-label">Moltiplicatore Capitano</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-value">1–7 LUG</div>
+            <div class="kpi-label">Finestra Riparazione (-15 pt)</div>
+          </div>
+        </div>
+
+        <div class="hero-actions">
+          <a href="#verificatore-rosa" class="btn btn-primary">🩸 Verifica &amp; Copia Rosa</a>
+          <a href="#calcolatore" class="btn btn-miasma">🧮 Calcolatore Punteggio</a>
+          <a href="#tape-01" class="btn btn-secondary">📼 Inizia dal Tape 01</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Gocce di sangue SVG -->
+    <svg class="blood-drips" viewBox="0 0 1200 40" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0,0 L1200,0 L1200,8 C1170,8 1166,28 1158,28 C1150,28 1148,10 1120,10 C1085,10 1082,36 1072,36 C1062,36 1060,9 1020,9 C985,9 978,24 970,24 C962,24 958,7 915,7 C880,7 876,34 866,34 C856,34 852,11 810,11 C775,11 770,22 762,22 C754,22 748,8 705,8 C665,8 660,38 650,38 C640,38 636,10 595,10 C555,10 548,26 540,26 C532,26 526,8 485,8 C445,8 440,32 430,32 C420,32 415,9 370,9 C330,9 326,24 318,24 C310,24 304,8 260,8 C220,8 216,35 206,35 C196,35 190,10 148,10 C110,10 105,25 96,25 C87,25 82,8 40,8 C20,8 12,18 0,14 Z" fill="#9b0014"/>
+    </svg>
+  </section>
+
+  <!-- ========================================================================
+       CONTENUTO PRINCIPALE: RICERCA + 7 SEZIONI DEL REGOLAMENTO
+       ======================================================================== -->
+  <main class="container">
+    <!-- Barra Ricerca & Controlli Globali -->
+    <div class="global-controls">
+      <div class="search-box">
+        <span class="search-icon" aria-hidden="true">🔍</span>
+        <input id="ruleSearch" type="search" placeholder="Cerca nel regolamento (es. Under 60, Capitano, Zona Cesarini, Lazzaro, Fake News...)" aria-label="Cerca nel regolamento" />
+      </div>
+      <div class="control-buttons">
+        <button id="expandAllBtn" class="btn btn-ghost" type="button">Espandi tutte</button>
+        <button id="collapseAllBtn" class="btn btn-ghost" type="button">Comprimi tutte</button>
+      </div>
+      <div id="searchStatus" class="search-status"></div>
+    </div>
+
+    <!-- ======================================================================
+         SEZIONE 1: ART. 1 + VERIFICATORE ROSA
+         ====================================================================== -->
+    <section id="tape-01" class="tape-section">
+      <div class="tape-header">
+        <div>
+          <div class="tape-badge">📼 TAPE 01 — ART. 1</div>
+          <h2 class="tape-title">Composizione delle Squadre, Vincoli di Rosa e Requisiti di Eleggibilità</h2>
+          <div class="tape-irony">// Costruisci la tua squadra di 12 titolari + 1 panchinaro senza sforare i 950 anni.</div>
+        </div>
+        <div class="tape-tags">
+          <span class="tag orange">12 Titolari + 1 Riserva</span>
+          <span class="tag red">Cap 950 Anni</span>
+          <span class="tag green">1 Under 60</span>
+        </div>
+      </div>
+
+      <div class="clause-grid">
+        <article id="clause-1-1" class="clause-card open">
+          <button class="clause-trigger" type="button" aria-expanded="true">
+            <span class="clause-title-wrap"><span class="clause-num">1.1</span> Organico della squadra (12 Titolari + 1 Riserva)</span>
+            <span class="clause-chevron" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span>
+          </button>
+          <div class="clause-body">
+            <p>Ogni partecipante è tenuto a schierare una formazione composta da <strong>12 candidati titolari</strong> e <strong>1 candidato di riserva (Bonus)</strong>, collocato in panchina.</p>
+          </div>
+        </article>
+
+        <article id="clause-1-2" class="clause-card">
+          <button class="clause-trigger" type="button" aria-expanded="false">
+            <span class="clause-title-wrap"><span class="clause-num">1.2</span> Utilizzo della riserva in panchina</span>
+            <span class="clause-chevron" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span>
+          </button>
+          <div class="clause-body">
+            <p>Il candidato in panchina subentra in formazione <strong>esclusivamente</strong> qualora, in sede di verifica delle liste, emergano ambiguità insanabili, casi di omonimia, irregolarità anagrafiche o difetti di eleggibilità (inclusa la violazione della Clausola "Stato Critico") a carico di uno dei 12 titolari.</p>
+            <p>In assenza di tali irregolarità, il candidato di riserva rimane inattivo e non concorre mai all'assegnazione di punteggi positivi, fatto salvo quanto disposto per il <strong>Malus "Rimpianto della Panchina" (Art. 6.2)</strong>. La riserva deve essere selezionata in modo da garantire il mantenimento di tutti i vincoli di rosa in caso di subentro.</p>
+          </div>
+        </article>
+
+        <article class="clause-card">
+          <button class="clause-trigger" type="button" aria-expanded="false">
+            <span class="clause-title-wrap"><span class="clause-num">1.3</span> Requisiti di notorietà</span>
+            <span class="clause-chevron" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span>
+          </button>
+          <div class="clause-body">
+            <p>Sono ammessi esclusivamente personaggi pubblici di comprovata rilevanza mediatica. Costituisce criterio necessario e sufficiente il possesso di almeno uno dei seguenti requisiti:</p>
+            <ul>
+              <li>presenza di una pagina biografica dedicata su <strong>Wikipedia</strong>;</li>
+              <li>notorietà riconosciuta e verificabile sui principali <strong>social network</strong>.</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="clause-card">
+          <button class="clause-trigger" type="button" aria-expanded="false">
+            <span class="clause-title-wrap"><span class="clause-num">1.4</span> Tetto Anagrafico ("Salary Cap" 950 anni) e Quota Under 60</span>
+            <span class="clause-chevron" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span>
+          </button>
+          <div class="clause-body">
+            <ul>
+              <li><strong>Salary Cap degli anni:</strong> La somma delle età anagrafiche dei 12 titolari, calcolata alla data del <strong>1° gennaio</strong> dell'anno di riferimento, non può superare il tetto massimo di <strong>950 anni complessivi</strong> (media di circa 79,1 anni per candidato).</li>
+              <li><strong>Obbligo Under 60:</strong> Almeno <strong>1 dei 12 titolari</strong> deve avere età anagrafica strettamente inferiore a 60 anni (massimo <strong>59 anni compiuti</strong>) alla data del 1° gennaio.</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="clause-card">
+          <button class="clause-trigger" type="button" aria-expanded="false">
+            <span class="clause-title-wrap"><span class="clause-num">1.5 &amp; 1.6</span> Quote per Categoria (5 settori obbligatori + 7 slot liberi)</span>
+            <span class="clause-chevron" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span>
+          </button>
+          <div class="clause-body">
+            <p>Al fine di assicurare liste variegate ed equilibrate, ogni squadra deve includere tra i 12 titolari almeno <strong>1 profilo per ciascuno dei seguenti 5 settori</strong>:</p>
+            <ul>
+              <li><strong>Politica e Istituzioni:</strong> capi di Stato, esponenti politici, membri di famiglie reali, leader religiosi;</li>
+              <li><strong>Cinema, TV e Spettacolo:</strong> attori, registi, conduttori, personaggi televisivi e creator;</li>
+              <li><strong>Musica:</strong> cantanti, musicisti, compositori, produttori;</li>
+              <li><strong>Sport:</strong> atleti in attività o ritirati, allenatori, dirigenti sportivi;</li>
+              <li><strong>Cultura, Scienza e Imprenditoria:</strong> scrittori, artisti, scienziati, accademici, imprenditori di rilievo pubblico.</li>
+            </ul>
+            <p>I restanti <strong>7 slot</strong> sono a scelta libera. Per i profili riconducibili a più settori, il partecipante dichiara la categoria prescelta al momento del deposito della lista, previa ratifica del Comitato Organizzatore.</p>
+          </div>
+        </article>
+
+        <article class="clause-card">
+          <button class="clause-trigger" type="button" aria-expanded="false">
+            <span class="clause-title-wrap"><span class="clause-num">1.7</span> Clausola "Stato Critico" (Anti-Sciacallaggio)</span>
+            <span class="clause-chevron" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span>
+          </button>
+          <div class="clause-body">
+            <p>Sono dichiarati <strong>ineleggibili</strong> i personaggi che, nelle <strong>72 ore precedenti</strong> il termine ultimo per la consegna delle buste, risultino ufficialmente ricoverati in terapia intensiva, in stato di coma o in dichiarate condizioni critiche con pericolo imminente di vita confermate dalle fonti accreditate (Art. 4.1).</p>
+            <p>In sede di verifica, l'eventuale candidato ineleggibile viene sostituito d'ufficio dalla riserva in panchina.</p>
+          </div>
+        </article>
+      </div>
+
+      <!-- WIDGET INTERATTIVO SEZIONE 1: VERIFICATORE ROSA -->
+      <div id="verificatore-rosa" class="widget-box">
+        <div class="widget-header">
+          <div>
+            <div class="widget-title">🩸 VERIFICATORE ROSA — SALARY CAP 950</div>
+            <div style="font-size:0.88rem;color:var(--crt-muted);">Compila i 12 titolari (età al 1° gennaio 2027) e il panchinaro, poi copia la rosa formattata per l'Admin.</div>
+          </div>
+        </div>
+
+        <div class="squad-name-wrap">
+          <label for="squadNameInput">🏷️ NOME PARTECIPANTE / SQUADRA:</label>
+          <input id="squadNameInput" type="text" class="roster-input" placeholder="Es. Marco — Gli Scaramantici FC (opzionale)" />
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:0.5rem;font-family:var(--font-mono);font-size:1.25rem;">
+          <span>LIVELLO SANGUE ANAGRAFICO (12 TITOLARI): <strong id="rosterAgeSum" style="color:var(--miasma);">0 / 950 anni</strong></span>
+          <span>ETÀ MEDIA: <strong id="rosterAgeAvg">0,0 anni</strong> <span style="font-size:0.95rem;color:var(--crt-muted);">(max 79,17)</span></span>
+        </div>
+
+        <div class="blood-meter-wrap" aria-label="Indicatore Salary Cap 950 anni">
+          <div id="bloodMeterFill" class="blood-meter-fill"></div>
+        </div>
+
+        <div class="checklist-grid">
+          <span id="chkCount" class="check-pill">✗ 0/12 Titolari</span>
+          <span id="chkCap" class="check-pill ok">✓ Max 950 Anni</span>
+          <span id="chkUnder60" class="check-pill">✗ Almeno 1 Under 60 (≤59)</span>
+          <span id="chkCapitano" class="check-pill">✗ Capitano designato</span>
+          <span id="chkBench" class="check-pill">✗ Panchinaro inserito</span>
+        </div>
+        <div id="catPillsGrid" class="checklist-grid" style="margin-top:-0.4rem;">
+          <span class="check-pill" data-cat-pill="Politica e Istituzioni">✗ Politica</span>
+          <span class="check-pill" data-cat-pill="Cinema, TV e Spettacolo">✗ Cinema/TV</span>
+          <span class="check-pill" data-cat-pill="Musica">✗ Musica</span>
+          <span class="check-pill" data-cat-pill="Sport">✗ Sport</span>
+          <span class="check-pill" data-cat-pill="Cultura, Scienza e Imprenditoria">✗ Cultura/Scienza</span>
+        </div>
+
+        <datalist id="candidatesDatalist"></datalist>
+
+        <div class="roster-table-wrap">
+          <table class="roster-table">
+            <thead>
+              <tr>
+                <th style="width:40px;">#</th>
+                <th>Nome Candidato</th>
+                <th style="width:95px;">Età (1 Gen)</th>
+                <th style="width:230px;">Categoria</th>
+                <th style="width:80px;text-align:center;">👑 Cap.</th>
+              </tr>
+            </thead>
+            <tbody id="rosterTbody"></tbody>
+          </table>
+        </div>
+
+        <!-- 13° RIGO DEDICATO AL PANCHINARO (ESCLUSO DAL SALARY CAP) -->
+        <div id="benchRowBox" class="bench-row">
+          <div class="bench-header">
+            <span class="bench-badge">🪑 PANCHINA / BONUS — ESCLUSO DAL SALARY CAP</span>
+            <span class="bench-note">✦ Non incide su 950 anni, media età, Under 60 o Capitano</span>
+          </div>
+          <div class="bench-grid">
+            <input id="benchName" type="text" list="candidatesDatalist" class="roster-input" placeholder="Nome Panchinaro (Riserva)" />
+            <input id="benchAge" type="number" class="roster-input" min="18" max="120" placeholder="Età" />
+            <select id="benchCat" class="roster-select">
+              <option value="">-- Categoria --</option>
+              <option value="Politica e Istituzioni">Politica e Istituzioni</option>
+              <option value="Cinema, TV e Spettacolo">Cinema, TV e Spettacolo</option>
+              <option value="Musica">Musica</option>
+              <option value="Sport">Sport</option>
+              <option value="Cultura, Scienza e Imprenditoria">Cultura, Scienza e Imprenditoria</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- PULSANTI AZIONE VERIFICATORE -->
+        <div class="roster-actions-bar">
+          <button id="copyRosterBtn" class="btn btn-primary" type="button">📋 COPIA ROSA PER ADMIN</button>
+          <button id="loadDemoRosterBtn" class="btn btn-secondary" type="button">🎲 CARICA ROSA DEMO VALIDA</button>
+          <button id="clearRosterBtn" class="btn btn-ghost" type="button">🗑️ SVUOTA ROSA</button>
+        </div>
+
+        <!-- BOX DIAGNOSTICA ERRORI -->
+        <div id="diagnosticsBox" class="diagnostics-box" role="alert">
+          <div class="diagnostics-title">⚠️ DIAGNOSTICA ERRORI ROSA</div>
+          <ul id="diagnosticsList" class="diagnostics-list"></ul>
+        </div>
+
+        <div id="copyFeedbackBox" class="copy-feedback-box">
+          <div id="copyFeedbackMsg" style="font-weight:600;"></div>
+          <pre id="copyPreviewPre" class="copy-preview-pre" style="display:none;"></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SEZIONE 2: ART. 2
+         ====================================================================== -->
+    <section id="tape-02" class="tape-section">
+      <div class="tape-header">
+        <div>
+          <div class="tape-badge">📼 TAPE 02 — ART. 2</div>
+          <h2 class="tape-title">Deposito delle Liste, Segretezza e Designazione del Capitano</h2>
+          <div class="tape-irony">// Buste sigillate con ceralacca digitale. Nessuno sbircia prima dello svelamento.</div>
+        </div>
+        <div class="tape-tags">
+          <span class="tag orange">Busta Chiusa</span>
+          <span class="tag red">Capitano ×1,50</span>
+          <span class="tag green">Bollino Nicchia</span>
+        </div>
+      </div>
+
+      <div class="timeline-3">
+        <div class="step-card">
+          <div class="step-num">STEP 01 // CONSEGNA</div>
+          <div class="step-title">Busta Chiusa</div>
+          <div class="step-desc">Invio riservato con data di nascita (o età al 1° gennaio) e categoria di ogni titolare.</div>
+        </div>
+        <div class="step-card">
+          <div class="step-num">STEP 02 // LEADERSHIP</div>
+          <div class="step-title">Fascia di Capitano</div>
+          <div class="step-desc">Scelta definitiva e non trasferibile di 1 titolare prima dell'apertura buste (×1,50).</div>
+        </div>
+        <div class="step-card">
+          <div class="step-num">STEP 03 // SVELAMENTO</div>
+          <div class="step-title">Rivelazione &amp; Bollino Nicchia</div>
+          <div class="step-desc">Apertura simultanea di tutte le liste e certificazione a verbale dei profili "Ma chi è chist?".</div>
+        </div>
+      </div>
+
+      <div class="clause-grid">
+        <article class="clause-card">
+          <button class="clause-trigger" type="button" aria-expanded="false">
+            <span class="clause-title-wrap"><span class="clause-num">2.1</span> Consegna a busta chiusa</span>
+            <span class="clause-chevron" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span>
+          </button>
+          <div class="clause-body">
+            <p>Le liste dei candidati devono essere consegnate rigorosamente in forma riservata (<strong>"a busta chiusa"</strong>) entro il termine perentorio fissato dal Comitato Organizzatore, specificando per ciascun titolare la <strong>data di nascita (o l'età al 1° gennaio)</strong> e la <strong>categoria di appartenenza</strong> ai fini dei controlli di cui all'Art. 1.</p>
+          </div>
+        </article>
+
+        <article id="clause-2-2" class="clause-card">
+          <button class="clause-trigger" type="button" aria-expanded="false">
+            <span class="clause-title-wrap"><span class="clause-num">2.2</span> Designazione del Capitano</span>
+            <span class="clause-chevron" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span>
+          </button>
+          <div class="clause-body">
+            <p>Prima dell'apertura delle buste, contestualmente alla consegna della lista, ogni partecipante designa <strong>1 dei propri 12 titolari</strong> quale <strong>Capitano</strong> della squadra.</p>
+            <p>La fascia di Capitano conferisce il moltiplicatore speciale previsto dall'Art. 5.4 (<strong>×1,50</strong>) ed è <strong>definitiva e non trasferibile</strong> per l'intera stagione. La mancata designazione in busta chiusa comporta la rinuncia al privilegio.</p>
+          </div>
+        </article>
+
+        <article id="clause-2-3" class="clause-card">
+          <button class="clause-trigger" type="button" aria-expanded="false">
+            <span class="clause-title-wrap"><span class="clause-num">2.3</span> Rivelazione simultanea e attribuzione del "Bollino Nicchia"</span>
+            <span class="clause-chevron" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span>
+          </button>
+          <div class="clause-body">
+            <p>Le formazioni e i rispettivi Capitani restano segreti fino alla ricezione completa delle liste di tutti i partecipanti iscritti. Soltanto ad avvenuta chiusura delle consegne si procede allo <strong>svelamento simultaneo e pubblico</strong>.</p>
+            <p>Nella medesima seduta di apertura, il gruppo certifica a verbale gli eventuali candidati idonei al <strong>"Bollino Nicchia"</strong> ai fini del Bonus <em>"Ma chi è chist?"</em> (Art. 6.1).</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SEZIONE 3: ART. 3
+         ====================================================================== -->
+    <section id="tape-03" class="tape-section">
+      <div class="tape-header">
+        <div>
+          <div class="tape-badge">📼 TAPE 03 — ART. 3</div>
+          <h2 class="tape-title">Vincolo di Immodificabilità e Finestra di Riparazione</h2>
+          <div class="tape-irony">// Niente calciomercato selvaggio. Solo un patto col diavolo a luglio al costo di -15 punti.</div>
+        </div>
+        <div class="tape-tags">
+          <span class="tag red">Liste Bloccate</span>
+          <span class="tag orange">1–7 Luglio (-15 pt)</span>
+        </div>
+      </div>
+
+      <div class="highlight-banner">
+        <div>
+          <div class="highlight-banner-title">☀️ FINESTRA ESTIVA: 1° LUGLIO (00:00) – 7 LUGLIO (23:59)</div>
+          <div style="font-size:0.92rem;color:var(--crt-cream);">Facoltativa · Massimo 1 cambio su titolare ancora in vita e non convalidato · Penalità immediata: <strong>-15 punti</strong></div>
+        </div>
+        <span class="pts-pill neg">-15 PT + NO BONUS ESCLUSIVITÀ</span>
+      </div>
+
+      <div class="clause-grid">
+        <article class="clause-card">
+          <button class="clause-trigger" type="button" aria-expanded="false">
+            <span class="clause-title-wrap"><span class="clause-num">3.1</span> Divieto ordinario di modifiche e scambi</span>
+            <span class="clause-chevron" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span>
+          </button>
+          <div class="clause-body">
+            <p>Salvo quanto previsto al comma 2, una volta depositate e ufficializzate le liste, le formazioni sono <strong>definitive e vincolanti</strong> per l'intera durata della stagione. È fatto assoluto divieto di effettuare scambi di candidati tra partecipanti o sostituzioni al di fuori della finestra prevista.</p>
+          </div>
+        </article>
+
+        <article class="clause-card">
+          <button class="clause-trigger" type="button" aria-expanded="false">
+            <span class="clause-title-wrap"><span class="clause-num">3.2a</span> Finestra Estiva — Modalità di consegna</span>
+            <span class="clause-chevron" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span>
+          </button>
+          <div class="clause-body">
+            <p>Tra le ore 00:00 del 1° luglio e le ore 23:59 del 7 luglio è aperta una finestra facoltativa per 1 solo cambio su un titolare ancora in vita e non convalidato. Il cambio va comunicato in <strong>busta chiusa</strong> al Comitato Organizzatore entro le 23:59 del 7 luglio; tutti i cambi verranno resi noti simultaneamente alla chiusura della finestra.</p>
+          </div>
+        </article>
+
+        <article id="clause-3-2b" class="clause-card">
+          <button class="clause-trigger" type="button" aria-expanded="false">
+            <span class="clause-title-wrap"><span class="clause-num">3.2b</span> Finestra Estiva — Penalità applicata (-15 pt &amp; Cap Esclusività)</span>
+            <span class="clause-chevron" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span>
+          </button>
+          <div class="clause-body">
+            <p>L'esercizio della sostituzione comporta una decurtazione immediata di <strong>-15 punti</strong> in classifica generale e la perdita del Bonus Esclusività sul nuovo innesto. Il nuovo candidato non potrà superare il moltiplicatore massimo di <strong>×1,00</strong> anche qualora risulti scelta esclusiva; qualora il candidato sia già presente in altre squadre, al solo subentrante si applicherà il moltiplicatore corrispondente al nuovo totale di squadre detentrici, lasciando invariato il moltiplicatore originario dei partecipanti che lo avevano scelto a inizio anno.</p>
+          </div>
+        </article>
+
+        <article class="clause-card">
+          <button class="clause-trigger" type="button" aria-expanded="false">
+            <span class="clause-title-wrap"><span class="clause-num">3.2c</span> Finestra Estiva — Cristallizzazione dei moltiplicatori in caso di taglio</span>
+            <span class="clause-chevron" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span>
+          </button>
+          <div class="clause-body">
+            <p>Il taglio estivo di un candidato condiviso <strong>non altera in alcun modo</strong> il Moltiplicatore di Esclusività degli altri partecipanti che decidono di mantenerlo in rosa; il loro moltiplicatore resta definitivamente cristallizzato alla fotografia rilevata all'apertura delle buste di gennaio.</p>
+          </div>
+        </article>
+
+        <article class="clause-card">
+          <button class="clause-trigger" type="button" aria-expanded="false">
+            <span class="clause-title-wrap"><span class="clause-num">3.2d</span> Finestra Estiva — Rispetto dei vincoli di rosa</span>
+            <span class="clause-chevron" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span>
+          </button>
+          <div class="clause-body">
+            <p>Il nuovo innesto deve rispettare la <strong>Clausola "Stato Critico"</strong> (calcolata sulle 72 ore precedenti la chiusura della finestra), garantire il mantenimento delle <strong>Quote per Categoria</strong> (Art. 1.5), dell'<strong>Obbligo Under 60</strong> e del <strong>Tetto Anagrafico di 950 anni</strong> (calcolato sommando l'età al 1° gennaio dell'anno in corso del nuovo innesto e degli altri 11 titolari).</p>
+          </div>
+        </article>
+
+        <article class="clause-card">
+          <button class="clause-trigger" type="button" aria-expanded="false">
+            <span class="clause-title-wrap"><span class="clause-num">3.2e</span> Finestra Estiva — Taglio del Capitano</span>
+            <span class="clause-chevron" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span>
+          </button>
+          <div class="clause-body">
+            <p>Qualora un partecipante scelga di tagliare il proprio Capitano, il privilegio della fascia <strong>decade definitivamente</strong> e non può essere riassegnato.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SEZIONE 4: ART. 4
+         ====================================================================== -->
+    <section id="tape-04" class="tape-section">
+      <div class="tape-header">
+        <div>
+          <div class="tape-badge">📼 TAPE 04 — ART. 4</div>
+          <h2 class="tape-title">Certificazione, Convalida e Gestione dei Casi Particolari</h2>
+          <div class="tape-irony">// Niente "me l'ha detto mio cugino" sul gruppo WhatsApp. Pena: -5 punti secchi.</div>
+        </div>
+        <div class="tape-tags">
+          <span class="tag green">Fonti Accreditate</span>
+          <span class="tag red">Fake News -5 pt</span>
+          <span class="tag orange">Deadline 3 Gennaio</span>
+        </div>
+      </div>
+
+      <div style="margin-bottom:1.1rem;">
+        <button id="fakeNewsSimBtn" class="btn btn-primary" type="button">🚨 Simula Segnalazione Fake News (-5 pt)</button>
+      </div>
+
+      <div class="clause-grid">
+        <article id="clause-4-1" class="clause-card">
+          <button class="clause-trigger" type="button" aria-expanded="false">
+            <span class="clause-title-wrap"><span class="clause-num">4.1</span> Fonti accreditate</span>
+            <span class="clause-chevron" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span>
+          </button>
+          <div class="clause-body">
+            <p>Ai fini della validazione del decesso e dell'attribuzione del punteggio, la notizia deve essere ufficialmente diffusa da almeno una delle seguenti fonti:</p>
+            <ul>
+              <li><strong>quotidiani nazionali</strong> (edizione cartacea o digitale);</li>
+              <li><strong>pagine Instagram ufficiali</strong> di testate giornalistiche, agenzie di stampa o canali d'informazione riconosciuti.</li>
+            </ul>
+          </div>
+        </article>
+
+        <article id="clause-4-2" class="clause-card">
+          <button class="clause-trigger" type="button" aria-expanded="false">
+            <span class="clause-title-wrap"><span class="clause-num">4.2</span> Esclusione di fonti non ufficiali e Malus "Fake News"</span>
+            <span class="clause-chevron" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span>
+          </button>
+          <div class="clause-body">
+            <p>Voci di corridoio, segnalazioni non verificate, profili satirici o notizie successivamente smentite non producono alcun effetto ai fini della classifica.</p>
+            <p>Qualora un partecipante annunci ufficialmente sul gruppo del campionato un decesso poi rivelatosi una bufala o privo di fondamento, gli viene comminato il <strong>Malus "Fake News" pari a -5 punti</strong> in classifica generale per ciascun episodio.</p>
+          </div>
+        </article>
+
+        <article id="clause-4-3" class="clause-card">
+          <button class="clause-trigger" type="button" aria-expanded="false">
+            <span class="clause-title-wrap"><span class="clause-num">4.3</span> Data del decesso vs. Data della notizia</span>
+            <span class="clause-chevron" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span>
+          </button>
+          <div class="clause-body">
+            <p>Ai fini della determinazione della fascia d'età (Art. 5.1), del trimestre di riferimento (Art. 5.2), del Bonus Doppietta, del Bonus Festa Rovinata, del Bonus Perfezionista (Art. 6.1) e della validità stagionale, <strong>fa fede la data effettiva del decesso</strong> (riferita al fuso orario del luogo dell'evento o, se non specificato, all'ora italiana).</p>
+            <p>Per i decessi avvenuti negli ultimi giorni dell'anno solare, l'evento concorre alla classifica della stagione appena conclusa a condizione che la notizia sia diffusa dalle fonti accreditate entro il termine perentorio delle <strong>ore 23:59 del 3 gennaio dell'anno successivo</strong>.</p>
+          </div>
+        </article>
+
+        <article class="clause-card">
+          <button class="clause-trigger" type="button" aria-expanded="false">
+            <span class="clause-title-wrap"><span class="clause-num">4.4</span> Scomparsi e morte presunta</span>
+            <span class="clause-chevron" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span>
+          </button>
+          <div class="clause-body">
+            <p>La scomparsa di un candidato, lo stato di irreperibilità o la dichiarazione di disperso non attribuiscono alcun punteggio in assenza di conferma ufficiale del decesso pubblicata dalle fonti accreditate entro la data limite di chiusura della stagione (<strong>3 gennaio successivo, ore 23:59</strong>).</p>
+          </div>
+        </article>
+      </div>
+
+      <!-- Modal Simulazione Fake News -->
+      <div id="fakeNewsModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="fakeNewsTitle">
+        <div class="modal-box">
+          <div class="modal-bars" aria-hidden="true"></div>
+          <div id="fakeNewsTitle" class="modal-title">⚠ INTERRUZIONE TRASMISSIONI ⚠</div>
+          <p style="font-family:var(--font-mono);font-size:1.3rem;color:var(--pumpkin);margin-bottom:0.6rem;">
+            BUFALA RILEVATA SUL GRUPPO UFFICIALE!
+          </p>
+          <p style="font-size:0.95rem;color:var(--crt-cream);margin-bottom:1.15rem;">
+            Hai condiviso lo screenshot di una pagina satirica senza controllare le fonti accreditate (Art. 4.1).
+            Il Comitato dell'Oltretomba ti commina d'ufficio il <strong>Malus "Fake News": -5 punti</strong> in classifica generale.
+          </p>
+          <button id="closeFakeNewsBtn" class="btn btn-primary" type="button">Chiudi avviso</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SEZIONE 5: ART. 5
+         ====================================================================== -->
+    <section id="tape-05" class="tape-section">
+      <div class="tape-header">
+        <div>
+          <div class="tape-badge">📼 TAPE 05 — ART. 5</div>
+          <h2 class="tape-title">Sistema di Punteggio Ordinario</h2>
+          <div class="tape-irony">// Matematica dell'oltretomba: più è giovane, esclusivo e Capitano, più esplode il punteggio.</div>
+        </div>
+        <div class="tape-tags">
+          <span class="tag green">Età + Trimestre</span>
+          <span class="tag orange">Esclusività</span>
+          <span class="tag red">Capitano ×1,50</span>
+        </div>
+      </div>
+
+      <div class="crt-formula">
+        Punteggio Evento = (Punteggio Base + Bonus Temporale) × Moltiplicatore di Esclusività × [Moltiplicatore Capitano]
+      </div>
+
+      <div class="tabs-bar" role="tablist">
+        <button class="tab-btn active" data-tab="tab-51" type="button">5.1 Fascia d'Età</button>
+        <button class="tab-btn" data-tab="tab-52" type="button">5.2 Bonus Temporale</button>
+        <button class="tab-btn" data-tab="tab-53" type="button">5.3 Esclusività</button>
+        <button class="tab-btn" data-tab="tab-54" type="button">5.4 Capitano &amp; 5.5 Regole</button>
+      </div>
+
+      <!-- 5.1 -->
+      <div id="tab-51" class="tab-panel active">
+        <p style="margin-bottom:0.75rem;color:var(--crt-muted);font-size:0.93rem;">L'età di riferimento è quella anagrafica effettivamente compiuta dal candidato alla data effettiva del decesso.</p>
+        <div class="data-table-wrap">
+          <table class="vhs-table">
+            <thead><tr><th>Fascia d'Età</th><th>Punteggio Base</th></tr></thead>
+            <tbody>
+              <tr><td>Fino a 39 anni</td><td><span class="pts-pill">100 punti</span></td></tr>
+              <tr><td>40 – 49 anni</td><td><span class="pts-pill">80 punti</span></td></tr>
+              <tr><td>50 – 59 anni</td><td><span class="pts-pill">65 punti</span></td></tr>
+              <tr><td>60 – 69 anni</td><td><span class="pts-pill">50 punti</span></td></tr>
+              <tr><td>70 – 79 anni</td><td><span class="pts-pill">35 punti</span></td></tr>
+              <tr><td>80 – 89 anni</td><td><span class="pts-pill">20 punti</span></td></tr>
+              <tr><td>90 – 99 anni</td><td><span class="pts-pill">10 punti</span></td></tr>
+              <tr><td>100 anni e oltre</td><td><span class="pts-pill">5 punti</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 5.2 -->
+      <div id="tab-52" class="tab-panel">
+        <p style="margin-bottom:0.75rem;color:var(--crt-muted);font-size:0.93rem;">Bonus decrescente su base trimestrale, integrato da un premio finale per gli ultimi dieci giorni dell'anno (Zona Cesarini).</p>
+        <div class="data-table-wrap">
+          <table class="vhs-table">
+            <thead><tr><th>Periodo di Riferimento</th><th>Bonus Temporale</th></tr></thead>
+            <tbody>
+              <tr><td>1° Trimestre (1° Gennaio – 31 Marzo)</td><td><span class="pts-pill">+30 punti</span></td></tr>
+              <tr><td>2° Trimestre (1° Aprile – 30 Giugno)</td><td><span class="pts-pill">+20 punti</span></td></tr>
+              <tr><td>3° Trimestre (1° Luglio – 30 Settembre)</td><td><span class="pts-pill">+10 punti</span></td></tr>
+              <tr><td>4° Trimestre (1° Ottobre – 21 Dicembre)</td><td><span class="pts-pill">+0 punti (solo base)</span></td></tr>
+              <tr><td><strong>Zona Cesarini (22 Dicembre – 31 Dicembre)</strong></td><td><span class="pts-pill" style="color:var(--pumpkin);">+20 punti</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 5.3 -->
+      <div id="tab-53" class="tab-panel">
+        <p style="margin-bottom:0.75rem;color:var(--crt-muted);font-size:0.93rem;">Rettifica in base al numero di partecipanti che hanno inserito il candidato tra i propri 12 titolari all'apertura delle buste (salvo Art. 3.2 per innesti estivi).</p>
+        <div class="data-table-wrap">
+          <table class="vhs-table">
+            <thead><tr><th>Squadre con il Candidato</th><th>Grado di Condivisione</th><th>Moltiplicatore</th></tr></thead>
+            <tbody>
+              <tr><td>1 squadra</td><td>Scelta Esclusiva (Bonus)</td><td><span class="pts-pill">× 1,25 (125%)</span></td></tr>
+              <tr><td>2 squadre</td><td>Condivisione Bassa (Valore Pieno)</td><td><span class="pts-pill">× 1,00 (100%)</span></td></tr>
+              <tr><td>3 squadre</td><td>Condivisione Media</td><td><span class="pts-pill">× 0,80 (80%)</span></td></tr>
+              <tr><td>4 squadre</td><td>Condivisione Alta</td><td><span class="pts-pill">× 0,65 (65%)</span></td></tr>
+              <tr><td>5 o più squadre</td><td>Scelta Comune</td><td><span class="pts-pill neg">× 0,50 (50%)</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 5.4 & 5.5 -->
+      <div id="tab-54" class="tab-panel">
+        <div class="clause-grid">
+          <article id="clause-5-4" class="clause-card open">
+            <button class="clause-trigger" type="button" aria-expanded="true">
+              <span class="clause-title-wrap"><span class="clause-num">5.4</span> Moltiplicatore del Capitano (×1,50)</span>
+              <span class="clause-chevron" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span>
+            </button>
+            <div class="clause-body">
+              <p>Qualora il candidato convalidato sia il Capitano designato della squadra (Art. 2.2), al punteggio già rettificato per l'esclusività viene applicato un ulteriore moltiplicatore di <strong>× 1,50 (+50%)</strong>.</p>
+            </div>
+          </article>
+
+          <article class="clause-card">
+            <button class="clause-trigger" type="button" aria-expanded="false">
+              <span class="clause-title-wrap"><span class="clause-num">5.5.1</span> Esclusione della panchina dal conteggio esclusività</span>
+              <span class="clause-chevron" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span>
+            </button>
+            <div class="clause-body">
+              <p>Ai fini del Moltiplicatore di Esclusività si conteggiano esclusivamente le presenze tra i 12 titolari ufficiali. Il candidato di riserva incide sul conteggio solo qualora subentri effettivamente in formazione ai sensi dell'Art. 1.2.</p>
+            </div>
+          </article>
+
+          <article id="clause-5-5-2" class="clause-card">
+            <button class="clause-trigger" type="button" aria-expanded="false">
+              <span class="clause-title-wrap"><span class="clause-num">5.5.2</span> Arrotondamento matematico</span>
+              <span class="clause-chevron" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span>
+            </button>
+            <div class="clause-body">
+              <p>L'arrotondamento matematico all'intero più vicino si effettua al termine del calcolo del singolo evento (frazioni pari o superiori a <strong>0,50</strong> vengono arrotondate per eccesso; frazioni inferiori a <strong>0,50</strong> per difetto).</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SEZIONE 6: ART. 6 + CALCOLATORE INTERATTIVO
+         ====================================================================== -->
+    <section id="tape-06" class="tape-section">
+      <div class="tape-header">
+        <div>
+          <div class="tape-badge">📼 TAPE 06 — ART. 6</div>
+          <h2 class="tape-title">Bonus Speciali, Malus di Classifica &amp; Calcolatore</h2>
+          <div class="tape-irony">// Clicca sulle carte VHS per leggere la condizione esatta. Cumulabili, zero moltiplicatori.</div>
+        </div>
+        <div class="tape-tags">
+          <span class="tag green">7 Bonus Speciali</span>
+          <span class="tag red">5 Malus Classifica</span>
+        </div>
+      </div>
+
+      <p style="margin-bottom:1.1rem;font-size:0.95rem;background:rgba(255,255,255,0.04);padding:0.75rem 1rem;border-radius:8px;border-left:3px solid var(--miasma);">
+        <strong>Nota ufficiale:</strong> I bonus e i malus si sommano o si sottraggono direttamente al punteggio complessivo in classifica generale, <strong>non sono soggetti ai moltiplicatori di cui all'Art. 5</strong> e sono <strong>pienamente cumulabili</strong> tra loro qualora per un medesimo evento ricorrano più condizioni.
+      </p>
+
+      <h3 style="font-family:var(--font-mono);font-size:1.4rem;color:var(--miasma);margin-bottom:0.65rem;">✨ 6.1 TABELLA DEI BONUS SPECIALI (Clicca una carta)</h3>
+      <div class="cards-grid">
+        <div id="card-bonus-perfezionista" class="vhs-card" tabindex="0">
+          <div class="vhs-card-top">
+            <span class="vhs-card-name">Bonus "Perfezionista"</span>
+            <span class="pts-pill">+20 pt</span>
+          </div>
+          <div class="vhs-card-hint">▶ Clicca per la condizione</div>
+          <div class="vhs-card-desc">Il decesso del candidato avviene esattamente nel giorno del suo compleanno anagrafico.</div>
+        </div>
+
+        <div id="card-bonus-primo-sangue" class="vhs-card" tabindex="0">
+          <div class="vhs-card-top">
+            <span class="vhs-card-name">Bonus "Primo Sangue"</span>
+            <span class="pts-pill">+15 pt</span>
+          </div>
+          <div class="vhs-card-hint">▶ Clicca per la condizione</div>
+          <div class="vhs-card-desc">Assegnato a chi sblocca per primo la classifica generale dell'anno solare. Se il candidato è condiviso da più squadre (o in caso di decessi simultanei senza priorità accertabile), il bonus è diviso equamente tra gli aventi diritto (con arrotondamento matematico).</div>
+        </div>
+
+        <div id="card-bonus-doppietta" class="vhs-card" tabindex="0">
+          <div class="vhs-card-top">
+            <span class="vhs-card-name">Bonus "Doppietta"</span>
+            <span class="pts-pill">+15 pt</span>
+          </div>
+          <div class="vhs-card-hint">▶ Clicca per la condizione</div>
+          <div class="vhs-card-desc">Assegnato alla squadra che convalida due titolari nello stesso mese solare (fa fede la data effettiva del decesso). In caso di 3 o più convalide nello stesso mese, il bonus si applica per ogni convalida successiva alla prima (+15 per la seconda, +15 per la terza, ecc.).</div>
+        </div>
+
+        <div id="card-bonus-nicchia" class="vhs-card" tabindex="0">
+          <div class="vhs-card-top">
+            <span class="vhs-card-name">Bonus "Ma chi è chist?"</span>
+            <span class="pts-pill">+10 pt</span>
+          </div>
+          <div class="vhs-card-hint">▶ Clicca per la condizione</div>
+          <div class="vhs-card-desc">Assegnato alla convalida di un titolare dotato di pagina Wikipedia al quale, all'apertura delle buste, il gruppo abbia riconosciuto all'unanimità seduta stante il "Bollino Nicchia" in quanto totalmente sconosciuto a tutti gli altri partecipanti.</div>
+        </div>
+
+        <div id="card-bonus-festa" class="vhs-card" tabindex="0">
+          <div class="vhs-card-top">
+            <span class="vhs-card-name">Bonus "Festa Rovinata"</span>
+            <span class="pts-pill">+10 pt</span>
+          </div>
+          <div class="vhs-card-hint">▶ Clicca per la condizione</div>
+          <div class="vhs-card-desc">Il decesso del candidato avviene in una delle seguenti festività comandate: Capodanno (1° gennaio), Pasqua, Ferragosto (15 agosto) o Natale (25 dicembre).</div>
+        </div>
+
+        <div id="card-bonus-lutto" class="vhs-card" tabindex="0">
+          <div class="vhs-card-top">
+            <span class="vhs-card-name">Lutto Nazionale / Ed. Straord.</span>
+            <span class="pts-pill">+10 pt</span>
+          </div>
+          <div class="vhs-card-hint">▶ Clicca per la condizione</div>
+          <div class="vhs-card-desc">In conseguenza del decesso viene proclamata ufficialmente almeno una giornata di lutto nazionale (in Italia o nel Paese di cittadinanza/residenza del candidato) oppure viene trasmessa un'edizione straordinaria dedicata di un telegiornale nazionale.</div>
+        </div>
+
+        <div id="card-bonus-silenzio" class="vhs-card" tabindex="0">
+          <div class="vhs-card-top">
+            <span class="vhs-card-name">Bonus "Minuto di Silenzio"</span>
+            <span class="pts-pill">+5 pt</span>
+          </div>
+          <div class="vhs-card-hint">▶ Clicca per la condizione</div>
+          <div class="vhs-card-desc">In memoria del candidato viene osservato un minuto di silenzio ufficiale prima di una partita di Serie A, di UEFA Champions League o di un grande evento sportivo internazionale.</div>
+        </div>
+      </div>
+
+      <h3 style="font-family:var(--font-mono);font-size:1.4rem;color:#ff758f;margin-bottom:0.65rem;">💀 6.2 TABELLA DEI MALUS DI CLASSIFICA (Clicca una carta)</h3>
+      <div class="cards-grid">
+        <div id="card-malus-riparazione" class="vhs-card malus" tabindex="0">
+          <div class="vhs-card-top">
+            <span class="vhs-card-name">Malus Riparazione Estiva</span>
+            <span class="pts-pill neg">-15 pt</span>
+          </div>
+          <div class="vhs-card-hint">▶ Clicca per la condizione</div>
+          <div class="vhs-card-desc">Applicato al partecipante che esercita il cambio facoltativo nella finestra del 1°–7 luglio (Art. 3.2).</div>
+        </div>
+
+        <div id="card-malus-fakenews" class="vhs-card malus" tabindex="0">
+          <div class="vhs-card-top">
+            <span class="vhs-card-name">Malus "Fake News"</span>
+            <span class="pts-pill neg">-5 pt</span>
+          </div>
+          <div class="vhs-card-hint">▶ Clicca per la condizione</div>
+          <div class="vhs-card-desc">Comminato al partecipante che annuncia sul gruppo ufficiale del campionato un decesso poi rivelatosi una bufala o privo di fondamento (Art. 4.2). Applicabile per ciascun episodio.</div>
+        </div>
+
+        <div id="card-malus-lazzaro" class="vhs-card malus" tabindex="0">
+          <div class="vhs-card-top">
+            <span class="vhs-card-name">Malus "Lazzaro"</span>
+            <span class="pts-pill neg">-5 pt</span>
+          </div>
+          <div class="vhs-card-hint">▶ Clicca per la condizione</div>
+          <div class="vhs-card-desc">Un titolare della squadra viene ufficialmente ricoverato in terapia intensiva (con copertura allarmistica delle fonti accreditate), ma supera la crisi e viene dimesso clinicamente fuori pericolo. Applicabile al massimo una volta a stagione per singolo candidato.</div>
+        </div>
+
+        <div id="card-malus-panchina" class="vhs-card malus" tabindex="0">
+          <div class="vhs-card-top">
+            <span class="vhs-card-name">Malus "Rimpianto Panchina"</span>
+            <span class="pts-pill neg">-5 pt</span>
+          </div>
+          <div class="vhs-card-hint">▶ Clicca per la condizione</div>
+          <div class="vhs-card-desc">La riserva inattiva collocata in panchina viene convalidata prima che la squadra riesca a sbloccarsi in classifica con la convalida di almeno uno dei propri 12 titolari.</div>
+        </div>
+
+        <div id="card-malus-giovinezza" class="vhs-card malus" tabindex="0">
+          <div class="vhs-card-top">
+            <span class="vhs-card-name">Malus "Seconda Giovinezza"</span>
+            <span class="pts-pill neg">-5 pt</span>
+          </div>
+          <div class="vhs-card-hint">▶ Clicca per la condizione</div>
+          <div class="vhs-card-desc">Un titolare di età pari o superiore a 80 anni dimostra una vitalità straordinaria annunciando ufficialmente nel corso della stagione un nuovo tour mondiale, un matrimonio, la nascita di un figlio o una candidatura elettorale. Applicabile al massimo una volta a stagione per singolo candidato.</div>
+        </div>
+      </div>
+
+      <!-- WIDGET PRINCIPALE: CALCOLATORE PUNTEGGIO -->
+      <div id="calcolatore" class="widget-box calc-box">
+        <div class="widget-header">
+          <div>
+            <div class="widget-title">🧮 CALCOLATORE PUNTEGGIO MIETITORE</div>
+            <div style="font-size:0.88rem;color:var(--crt-muted);">Calcola il punteggio ufficiale con arrotondamento matematico, esclusività, Capitano, Bonus e Malus. Clicca i tag <strong>Art.</strong> per andare subito alla regola.</div>
+          </div>
+          <button id="loadOfficialExampleBtn" class="btn btn-miasma" type="button">
+            📼 Carica Esempio Ufficiale (Natale, 76enne = 118 pt)
+          </button>
+        </div>
+
+        <div class="calc-grid">
+          <div class="calc-group">
+            <div class="calc-label-row">
+              <label class="calc-label" for="calcAgeNum">Età al decesso (18 – 115 anni)</label>
+              <span class="rule-refs">
+                <a href="#tab-51" class="rule-ref-link" data-open-tab="tab-51" title="Vai a Art. 5.1 Fascia d'Età">Art. 5.1 ↗</a>
+                <a href="#clause-4-3" class="rule-ref-link" title="Vai a Art. 4.3 Data del decesso">Art. 4.3 ↗</a>
+              </span>
+            </div>
+            <div class="age-row">
+              <input id="calcAgeRange" type="range" min="18" max="115" value="76" />
+              <input id="calcAgeNum" class="calc-input" type="number" min="18" max="115" value="76" />
+            </div>
+            <div id="calcAgeBracket" style="font-family:var(--font-mono);font-size:1.08rem;color:var(--pumpkin);margin-top:0.4rem;">
+              Fascia 70–79 anni → 35 punti base
+            </div>
+          </div>
+
+          <div class="calc-group">
+            <div class="calc-label-row">
+              <label class="calc-label" for="calcPeriod">Periodo dell'anno (Bonus Temporale)</label>
+              <span class="rule-refs">
+                <a href="#tab-52" class="rule-ref-link" data-open-tab="tab-52" title="Vai a Art. 5.2 Bonus Temporale">Art. 5.2 ↗</a>
+                <a href="#clause-4-3" class="rule-ref-link" title="Vai a Art. 4.3 Data del decesso">Art. 4.3 ↗</a>
+              </span>
+            </div>
+            <select id="calcPeriod" class="calc-select">
+              <option value="30">1° Trimestre (1 Gen – 31 Mar) → +30 pt</option>
+              <option value="20">2° Trimestre (1 Apr – 30 Giu) → +20 pt</option>
+              <option value="10">3° Trimestre (1 Lug – 30 Set) → +10 pt</option>
+              <option value="0">4° Trimestre (1 Ott – 21 Dic) → +0 pt</option>
+              <option value="20" selected>Zona Cesarini (22 Dic – 31 Dic) → +20 pt</option>
+            </select>
+          </div>
+
+          <div class="calc-group">
+            <div class="calc-label-row">
+              <label class="calc-label" for="calcTeams">Squadre con il candidato (Esclusività)</label>
+              <span class="rule-refs">
+                <a href="#tab-53" class="rule-ref-link" data-open-tab="tab-53" title="Vai a Art. 5.3 Esclusività">Art. 5.3 ↗</a>
+              </span>
+            </div>
+            <select id="calcTeams" class="calc-select">
+              <option value="1" selected>1 squadra — Esclusiva (× 1,25)</option>
+              <option value="2">2 squadre — Bassa (× 1,00)</option>
+              <option value="3">3 squadre — Media (× 0,80)</option>
+              <option value="4">4 squadre — Alta (× 0,65)</option>
+              <option value="5">5+ squadre — Comune (× 0,50)</option>
+            </select>
+            <div class="check-item" style="margin-top:0.55rem;padding:0.35rem 0.5rem;">
+              <label class="check-item-label">
+                <input id="calcSummerSub" type="checkbox" />
+                <span>Innesto Finestra Estiva (max ×1,00)</span>
+              </label>
+              <span class="rule-refs">
+                <a href="#clause-3-2b" class="rule-ref-link" title="Vai a Art. 3.2b Finestra Estiva">Art. 3.2b ↗</a>
+              </span>
+            </div>
+            <div id="summerSubNotice" style="display:none;font-family:var(--font-mono);color:var(--pumpkin);font-size:0.98rem;margin-top:0.3rem;">
+              ⚠ Art. 3.2 attivo: Bonus Esclusività bloccato a ×1,00!
+            </div>
+          </div>
+
+          <div class="calc-group">
+            <div class="calc-label-row">
+              <span class="calc-label">Fascia di Capitano</span>
+              <span class="rule-refs">
+                <a href="#clause-2-2" class="rule-ref-link" title="Vai a Art. 2.2 Designazione del Capitano">Art. 2.2 ↗</a>
+                <a href="#clause-5-4" class="rule-ref-link" data-open-tab="tab-54" title="Vai a Art. 5.4 Moltiplicatore Capitano">Art. 5.4 ↗</a>
+              </span>
+            </div>
+            <div class="check-item" style="border-color:var(--pumpkin);">
+              <label class="check-item-label">
+                <input id="calcCaptain" type="checkbox" />
+                <span><strong>È il Capitano della squadra (× 1,50)</strong></span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div style="font-family:var(--font-mono);font-size:1.15rem;color:var(--miasma);margin-bottom:0.45rem;">BONUS SPECIALI (CUMULABILI, NO MOLTIPLICATORI):</div>
+        <div class="calc-checks">
+          <div class="check-item">
+            <label class="check-item-label"><input type="checkbox" class="bonus-chk" data-pts="20" id="bPerfezionista" /> Perfezionista (+20)</label>
+            <span class="rule-refs">
+              <a href="#card-bonus-perfezionista" class="rule-ref-link" title="Vai alla scheda Bonus Perfezionista (Art. 6.1)">Art. 6.1 ↗</a>
+              <a href="#clause-4-3" class="rule-ref-link" title="Vai a Art. 4.3 Data del decesso">Art. 4.3 ↗</a>
+            </span>
+          </div>
+          <div class="check-item">
+            <label class="check-item-label"><input type="checkbox" class="bonus-chk" data-pts="15" id="bPrimoSangue" /> Primo Sangue (+15)</label>
+            <span class="rule-refs">
+              <a href="#card-bonus-primo-sangue" class="rule-ref-link" title="Vai alla scheda Bonus Primo Sangue (Art. 6.1)">Art. 6.1 ↗</a>
+            </span>
+          </div>
+          <div class="check-item">
+            <label class="check-item-label"><input type="checkbox" class="bonus-chk" data-pts="15" id="bDoppietta" /> Doppietta (+15)</label>
+            <span class="rule-refs">
+              <a href="#card-bonus-doppietta" class="rule-ref-link" title="Vai alla scheda Bonus Doppietta (Art. 6.1)">Art. 6.1 ↗</a>
+              <a href="#clause-4-3" class="rule-ref-link" title="Vai a Art. 4.3 Data del decesso">Art. 4.3 ↗</a>
+            </span>
+          </div>
+          <div class="check-item">
+            <label class="check-item-label"><input type="checkbox" class="bonus-chk" data-pts="10" id="bNicchia" /> Ma chi è chist? (+10)</label>
+            <span class="rule-refs">
+              <a href="#card-bonus-nicchia" class="rule-ref-link" title="Vai alla scheda Bonus Ma chi è chist? (Art. 6.1)">Art. 6.1 ↗</a>
+              <a href="#clause-2-3" class="rule-ref-link" title="Vai a Art. 2.3 Bollino Nicchia">Art. 2.3 ↗</a>
+            </span>
+          </div>
+          <div class="check-item">
+            <label class="check-item-label"><input type="checkbox" class="bonus-chk" data-pts="10" id="bFesta" /> Festa Rovinata (+10)</label>
+            <span class="rule-refs">
+              <a href="#card-bonus-festa" class="rule-ref-link" title="Vai alla scheda Bonus Festa Rovinata (Art. 6.1)">Art. 6.1 ↗</a>
+              <a href="#clause-4-3" class="rule-ref-link" title="Vai a Art. 4.3 Data del decesso">Art. 4.3 ↗</a>
+            </span>
+          </div>
+          <div class="check-item">
+            <label class="check-item-label"><input type="checkbox" class="bonus-chk" data-pts="10" id="bLutto" /> Lutto Naz. / Ed. Straord. (+10)</label>
+            <span class="rule-refs">
+              <a href="#card-bonus-lutto" class="rule-ref-link" title="Vai alla scheda Bonus Lutto Nazionale (Art. 6.1)">Art. 6.1 ↗</a>
+            </span>
+          </div>
+          <div class="check-item">
+            <label class="check-item-label"><input type="checkbox" class="bonus-chk" data-pts="5" id="bSilenzio" /> Minuto di Silenzio (+5)</label>
+            <span class="rule-refs">
+              <a href="#card-bonus-silenzio" class="rule-ref-link" title="Vai alla scheda Bonus Minuto di Silenzio (Art. 6.1)">Art. 6.1 ↗</a>
+            </span>
+          </div>
+        </div>
+
+        <div style="font-family:var(--font-mono);font-size:1.15rem;color:#ff758f;margin-bottom:0.45rem;">MALUS DI CLASSIFICA:</div>
+        <div class="calc-checks">
+          <div class="check-item malus-chk">
+            <label class="check-item-label"><input type="checkbox" class="malus-chk-input" data-pts="-15" /> Riparazione Estiva (-15)</label>
+            <span class="rule-refs">
+              <a href="#card-malus-riparazione" class="rule-ref-link" title="Vai alla scheda Malus Riparazione Estiva (Art. 6.2)">Art. 6.2 ↗</a>
+              <a href="#clause-3-2b" class="rule-ref-link" title="Vai a Art. 3.2b Finestra Estiva">Art. 3.2b ↗</a>
+            </span>
+          </div>
+          <div class="check-item malus-chk">
+            <label class="check-item-label"><input type="checkbox" class="malus-chk-input" data-pts="-5" /> Fake News (-5)</label>
+            <span class="rule-refs">
+              <a href="#card-malus-fakenews" class="rule-ref-link" title="Vai alla scheda Malus Fake News (Art. 6.2)">Art. 6.2 ↗</a>
+              <a href="#clause-4-2" class="rule-ref-link" title="Vai a Art. 4.2 Malus Fake News">Art. 4.2 ↗</a>
+            </span>
+          </div>
+          <div class="check-item malus-chk">
+            <label class="check-item-label"><input type="checkbox" class="malus-chk-input" data-pts="-5" /> Lazzaro (-5)</label>
+            <span class="rule-refs">
+              <a href="#card-malus-lazzaro" class="rule-ref-link" title="Vai alla scheda Malus Lazzaro (Art. 6.2)">Art. 6.2 ↗</a>
+              <a href="#clause-4-1" class="rule-ref-link" title="Vai a Art. 4.1 Fonti accreditate">Art. 4.1 ↗</a>
+            </span>
+          </div>
+          <div class="check-item malus-chk">
+            <label class="check-item-label"><input type="checkbox" class="malus-chk-input" data-pts="-5" /> Rimpianto Panchina (-5)</label>
+            <span class="rule-refs">
+              <a href="#card-malus-panchina" class="rule-ref-link" title="Vai alla scheda Malus Rimpianto Panchina (Art. 6.2)">Art. 6.2 ↗</a>
+              <a href="#clause-1-2" class="rule-ref-link" title="Vai a Art. 1.2 Utilizzo della riserva">Art. 1.2 ↗</a>
+            </span>
+          </div>
+          <div class="check-item malus-chk">
+            <label class="check-item-label"><input type="checkbox" class="malus-chk-input" data-pts="-5" /> Seconda Giovinezza (-5)</label>
+            <span class="rule-refs">
+              <a href="#card-malus-giovinezza" class="rule-ref-link" title="Vai alla scheda Malus Seconda Giovinezza (Art. 6.2)">Art. 6.2 ↗</a>
+            </span>
+          </div>
+        </div>
+
+        <!-- Output LED/CRT -->
+        <div class="led-display">
+          <div id="ledFormulaLine" class="led-line">Calcolo Ordinario: (35 + 20) × 1,25 = 68,75 → Arrotondato: 69 pt</div>
+          <div id="ledExtraLine" class="led-line" style="color:var(--pumpkin);">Bonus Speciali: +0 pt | Malus: 0 pt</div>
+          <div class="led-total">
+            <span>TOTALE FINALE EVENTO:</span>
+            <span id="ledFinalTotal">69 PUNTI</span>
+          </div>
+          <div style="margin-top:0.55rem;display:flex;justify-content:flex-end;">
+            <a href="#clause-5-5-2" class="rule-ref-link" data-open-tab="tab-54" title="Vai a Art. 5.5.2 Arrotondamento matematico">Arrotondamento: Art. 5.5.2 ↗</a>
+          </div>
+        </div>
+
+        <!-- Card espandibile con Esempio Applicativo Completo -->
+        <div style="margin-top:1rem;">
+          <article class="clause-card">
+            <button class="clause-trigger" type="button" aria-expanded="false">
+              <span class="clause-title-wrap"><span class="clause-num">ESEMPIO</span> Esempio Applicativo Completo Ufficiale (118 punti)</span>
+              <span class="clause-chevron" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span>
+            </button>
+            <div class="clause-body">
+              <p>Un candidato di <strong>76 anni</strong> (35 punti base) designato come <strong>Capitano</strong> (× 1,50) e scelto in esclusiva da una sola squadra (× 1,25) viene a mancare il <strong>25 dicembre</strong> (Zona Cesarini: +20 punti). Il punteggio ordinario è <code>(35 + 20) × 1,25 × 1,50 = 103,125</code>, arrotondato a <strong>103 punti</strong>. A tale cifra si aggiungono i bonus fissi di classifica: <strong>+10 punti</strong> di Bonus "Festa Rovinata" (Natale) e, qualora venga osservato un minuto di silenzio nella giornata di Serie A successiva, ulteriori <strong>+5 punti</strong> di Bonus "Minuto di Silenzio", per un totale complessivo di <strong>118 punti</strong>.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SEZIONE 7: ART. 7
+         ====================================================================== -->
+    <section id="tape-07" class="tape-section">
+      <div class="tape-header">
+        <div>
+          <div class="tape-badge">📼 TAPE 07 — ART. 7</div>
+          <h2 class="tape-title">Durata della Stagione, Classifica Finale e Criteri di Spareggio</h2>
+          <div class="tape-irony">// Titoli di coda del 31 dicembre. In caso di parità, vince chi ha rischiato di più.</div>
+        </div>
+        <div class="tape-tags">
+          <span class="tag orange">1 Gen – 31 Dic</span>
+          <span class="tag green">Spareggio Età</span>
+        </div>
+      </div>
+
+      <div class="timeline-3">
+        <div class="step-card">
+          <div class="step-num">SPAREGGIO 1° CRITERIO</div>
+          <div class="step-title">Somma Anagrafica Inferiore</div>
+          <div class="step-desc">Prevale la squadra con la somma totale delle età più bassa tra i 12 titolari (al 1° gennaio, formazione valida a fine stagione).</div>
+        </div>
+        <div class="step-card">
+          <div class="step-num">SPAREGGIO 2° CRITERIO</div>
+          <div class="step-title">Più Scelte Esclusive (×1,25)</div>
+          <div class="step-desc">In caso di ulteriore parità anagrafica, prevale chi ha più candidati convalidati in scelta esclusiva.</div>
+        </div>
+        <div class="step-card">
+          <div class="step-num">PARITÀ ASSOLUTA</div>
+          <div class="step-title">Vittoria Ex Aequo</div>
+          <div class="step-desc">Se persiste l'assoluta parità su entrambi i criteri, il titolo viene condiviso ex aequo.</div>
+        </div>
+      </div>
+
+      <div class="clause-grid">
+        <article class="clause-card">
+          <button class="clause-trigger" type="button" aria-expanded="false">
+            <span class="clause-title-wrap"><span class="clause-num">7.1</span> Durata del campionato</span>
+            <span class="clause-chevron" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span>
+          </button>
+          <div class="clause-body">
+            <p>La stagione si svolge dal <strong>1° gennaio (ore 00:00)</strong> al <strong>31 dicembre (ore 23:59)</strong> dell'anno solare, con finestra tecnica fino alle <strong>ore 23:59 del 3 gennaio successivo</strong> per la certificazione degli eventi avvenuti entro il 31 dicembre (Art. 4.3).</p>
+          </div>
+        </article>
+
+        <article class="clause-card">
+          <button class="clause-trigger" type="button" aria-expanded="false">
+            <span class="clause-title-wrap"><span class="clause-num">7.2</span> Classifica finale</span>
+            <span class="clause-chevron" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span>
+          </button>
+          <div class="clause-body">
+            <p>Si aggiudica il campionato il partecipante che totalizza il punteggio complessivo più elevato, ottenuto sommando i punteggi dei singoli candidati convalidati (Art. 5) e i bonus/malus di classifica (Art. 6).</p>
+          </div>
+        </article>
+
+        <article class="clause-card">
+          <button class="clause-trigger" type="button" aria-expanded="false">
+            <span class="clause-title-wrap"><span class="clause-num">7.3</span> Criteri di spareggio in caso di parità</span>
+            <span class="clause-chevron" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span>
+          </button>
+          <div class="clause-body">
+            <ul>
+              <li><strong>1° Criterio – Somma anagrafica della rosa:</strong> In caso di parità di punteggio finale tra due o più partecipanti, prevale la squadra con la <strong>somma totale delle età inferiore</strong> tra i propri 12 titolari (calcolata al 1° gennaio dell'anno di riferimento sulla formazione valida a fine stagione, premiando la strategia più rischiosa e giovane).</li>
+              <li><strong>2° Criterio (sussidiario):</strong> Qualora persista un'assoluta parità anche nella somma anagrafica, prevale il partecipante con il <strong>maggior numero di candidati convalidati in scelta esclusiva (× 1,25)</strong>; in caso di ulteriore parità, la vittoria viene assegnata <strong>ex aequo</strong>.</li>
+            </ul>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <!-- Toast VHS -->
+  <div id="vhsToast" class="vhs-toast" role="status" aria-live="polite"></div>
+
+  <!-- ========================================================================
+       FOOTER MINIMAL (SOLO TORNA ALL'INIZIO DEL NASTRO)
+       ======================================================================== -->
+  <footer>
+    <a href="#top" class="btn btn-primary">⏮ TORNA ALL'INIZIO DEL NASTRO</a>
+    <div class="footer-minimal">FANTAMORTO 2027 // FANTARPALCIO EDITION</div>
+  </footer>
+
+  <!-- ========================================================================
+       JAVASCRIPT VANILLA
+       ======================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* ----------------------------------------------------------------------
+         1. EFFETTI VHS (TOGGLE ON/OFF, DATA/ANNO CORRENTE + SECONDI, GLITCH)
+         ---------------------------------------------------------------------- */
+      const vhsToggleBtn = document.getElementById('vhsToggleBtn');
+      const trackingBtn = document.getElementById('trackingBtn');
+      const vhsClock = document.getElementById('vhsClock');
+
+      let vhsEnabled = true;
+      vhsToggleBtn.addEventListener('click', () => {
+        vhsEnabled = !vhsEnabled;
+        document.body.classList.toggle('vhs-off', !vhsEnabled);
+        vhsToggleBtn.classList.toggle('off', !vhsEnabled);
+        vhsToggleBtn.setAttribute('aria-pressed', String(vhsEnabled));
+        vhsToggleBtn.textContent = vhsEnabled ? '📼 VHS FX: ON' : '📼 VHS FX: OFF';
+      });
+
+      trackingBtn.addEventListener('click', () => {
+        if (!vhsEnabled) return;
+        document.body.classList.remove('tracking-glitch');
+        void document.body.offsetWidth;
+        document.body.classList.add('tracking-glitch');
+        setTimeout(() => document.body.classList.remove('tracking-glitch'), 700);
+      });
+
+      function updateVhsClock() {
+        const now = new Date();
+        const pad = (n) => String(n).padStart(2, '0');
+        const monthsIt = ['GEN', 'FEB', 'MAR', 'APR', 'MAG', 'GIU', 'LUG', 'AGO', 'SET', 'OTT', 'NOV', 'DIC'];
+        const dateStr = `${pad(now.getDate())} ${monthsIt[now.getMonth()]} ${now.getFullYear()}`;
+        const timeStr = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+        vhsClock.textContent = `${dateStr} ${timeStr}`;
+      }
+      updateVhsClock();
+      setInterval(updateVhsClock, 1000);
+
+      /* ----------------------------------------------------------------------
+         2. OFFSET DINAMICO NAVBAR + SCROLL PRECISO SOTTO LA LINEA ROSSA
+         ---------------------------------------------------------------------- */
+      const navbarEl = document.querySelector('.navbar');
+
+      function updateNavOffset() {
+        if (!navbarEl) return 120;
+        const navHeight = Math.ceil(navbarEl.getBoundingClientRect().height);
+        const offset = navHeight + 14;
+        document.documentElement.style.setProperty('--nav-offset', `${offset}px`);
+        return offset;
+      }
+
+      updateNavOffset();
+      window.addEventListener('resize', updateNavOffset);
+      window.addEventListener('load', updateNavOffset);
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(updateNavOffset);
+      }
+      if (typeof ResizeObserver !== 'undefined' && navbarEl) {
+        new ResizeObserver(updateNavOffset).observe(navbarEl);
+      }
+
+      /* ----------------------------------------------------------------------
+         3. ACCORDION CLAUSOLE + ESPANDI/COMPRIMI TUTTO + RICERCA LIVE
+         ---------------------------------------------------------------------- */
+      const clauseCards = Array.from(document.querySelectorAll('.clause-card'));
+
+      function setClauseState(card, open) {
+        card.classList.toggle('open', open);
+        const trigger = card.querySelector('.clause-trigger');
+        if (trigger) trigger.setAttribute('aria-expanded', String(open));
+      }
+
+      clauseCards.forEach((card) => {
+        const trigger = card.querySelector('.clause-trigger');
+        if (!trigger) return;
+        trigger.addEventListener('click', () => {
+          setClauseState(card, !card.classList.contains('open'));
+        });
+      });
+
+      document.getElementById('expandAllBtn').addEventListener('click', () => {
+        clauseCards.forEach((c) => setClauseState(c, true));
+      });
+
+      document.getElementById('collapseAllBtn').addEventListener('click', () => {
+        clauseCards.forEach((c) => setClauseState(c, false));
+      });
+
+      const ruleSearch = document.getElementById('ruleSearch');
+      const searchStatus = document.getElementById('searchStatus');
+
+      ruleSearch.addEventListener('input', () => {
+        const q = ruleSearch.value.trim().toLowerCase();
+        if (!q) {
+          clauseCards.forEach((c) => c.classList.remove('hidden-by-search'));
+          searchStatus.style.display = 'none';
+          return;
+        }
+        let matches = 0;
+        clauseCards.forEach((c) => {
+          const text = c.textContent.toLowerCase();
+          const hit = text.includes(q);
+          c.classList.toggle('hidden-by-search', !hit);
+          if (hit) {
+            setClauseState(c, true);
+            matches++;
+          }
+        });
+        searchStatus.style.display = 'block';
+        searchStatus.textContent = matches > 0
+          ? `▶ Trovate ${matches} clausole corrispondenti a "${ruleSearch.value.trim()}"`
+          : `✖ Nessuna clausola trovata per "${ruleSearch.value.trim()}"`;
+      });
+
+      /* ----------------------------------------------------------------------
+         4. DATABASE 200 CANDIDATI + VERIFICATORE ROSA + COMPLETAMENTO SMART
+         ---------------------------------------------------------------------- */
+      const CANDIDATES_DB = [
+        {"id":1,"nome":"Dick Van Dyke","annoNascita":1925,"eta2027":101,"categoria":"Cinema, TV e Spettacolo"},
+        {"id":2,"nome":"David Attenborough","annoNascita":1926,"eta2027":100,"categoria":"Cultura, Scienza e Imprenditoria"},
+        {"id":3,"nome":"Mel Brooks","annoNascita":1926,"eta2027":100,"categoria":"Cinema, TV e Spettacolo"},
+        {"id":4,"nome":"Noam Chomsky","annoNascita":1928,"eta2027":98,"categoria":"Cultura, Scienza e Imprenditoria"},
+        {"id":5,"nome":"Buzz Aldrin","annoNascita":1930,"eta2027":96,"categoria":"Cultura, Scienza e Imprenditoria"},
+        {"id":6,"nome":"Clint Eastwood","annoNascita":1930,"eta2027":96,"categoria":"Cinema, TV e Spettacolo"},
+        {"id":7,"nome":"George Soros","annoNascita":1930,"eta2027":96,"categoria":"Cultura, Scienza e Imprenditoria"},
+        {"id":8,"nome":"Warren Buffett","annoNascita":1930,"eta2027":96,"categoria":"Cultura, Scienza e Imprenditoria"},
+        {"id":9,"nome":"Liliana Segre","annoNascita":1930,"eta2027":96,"categoria":"Politica e Istituzioni"},
+        {"id":10,"nome":"Bernie Ecclestone","annoNascita":1930,"eta2027":96,"categoria":"Sport"},
+        {"id":11,"nome":"Rupert Murdoch","annoNascita":1931,"eta2027":95,"categoria":"Cultura, Scienza e Imprenditoria"},
+        {"id":12,"nome":"William Shatner","annoNascita":1931,"eta2027":95,"categoria":"Cinema, TV e Spettacolo"},
+        {"id":13,"nome":"John Williams","annoNascita":1932,"eta2027":94,"categoria":"Musica"},
+        {"id":14,"nome":"Costa-Gavras","annoNascita":1933,"eta2027":93,"categoria":"Cinema, TV e Spettacolo"},
+        {"id":15,"nome":"Yoko Ono","annoNascita":1933,"eta2027":93,"categoria":"Musica"},
+        {"id":16,"nome":"Michael Caine","annoNascita":1933,"eta2027":93,"categoria":"Cinema, TV e Spettacolo"},
+        {"id":17,"nome":"Roman Polanski","annoNascita":1933,"eta2027":93,"categoria":"Cinema, TV e Spettacolo"},
+        {"id":18,"nome":"Sophia Loren","annoNascita":1934,"eta2027":92,"categoria":"Cinema, TV e Spettacolo"},
+        {"id":19,"nome":"Gino Paoli","annoNascita":1934,"eta2027":92,"categoria":"Musica"},
+        {"id":20,"nome":"Judi Dench","annoNascita":1934,"eta2027":92,"categoria":"Cinema, TV e Spettacolo"},
+        {"id":21,"nome":"Dalai Lama (Tenzin Gyatso)","annoNascita":1935,"eta2027":91,"categoria":"Politica e Istituzioni"},
+        {"id":22,"nome":"Julie Andrews","annoNascita":1935,"eta2027":91,"categoria":"Cinema, TV e Spettacolo"},
+        {"id":23,"nome":"Woody Allen","annoNascita":1935,"eta2027":91,"categoria":"Cinema, TV e Spettacolo"},
+        {"id":24,"nome":"Zubin Mehta","annoNascita":1936,"eta2027":90,"categoria":"Musica"},
+        {"id":25,"nome":"Mogol","annoNascita":1936,"eta2027":90,"categoria":"Musica"},
+        {"id":26,"nome":"Jack Nicholson","annoNascita":1937,"eta2027":89,"categoria":"Cinema, TV e Spettacolo"},
+        {"id":27,"nome":"Morgan Freeman","annoNascita":1937,"eta2027":89,"categoria":"Cinema, TV e Spettacolo"},
+        {"id":28,"nome":"Renzo Arbore","annoNascita":1937,"eta2027":89,"categoria":"Cinema, TV e Spettacolo"},
+        {"id":29,"nome":"Dustin Hoffman","annoNascita":1937,"eta2027":89,"categoria":"Cinema, TV e Spettacolo"},
+        {"id":30,"nome":"Renzo Piano","annoNascita":1937,"eta2027":89,"categoria":"Cultura, Scienza e Imprenditoria"},
+        {"id":31,"nome":"Ridley Scott","annoNascita":1937,"eta2027":89,"categoria":"Cinema, TV e Spettacolo"},
+        {"id":32,"nome":"Jane Fonda","annoNascita":1937,"eta2027":89,"categoria":"Cinema, TV e Spettacolo"},
+        {"id":33,"nome":"Anthony Hopkins","annoNascita":1937,"eta2027":89,"categoria":"Cinema, TV e Spettacolo"},
+        {"id":34,"nome":"Adriano Celentano","annoNascita":1938,"eta2027":88,"categoria":"Musica"},
+        {"id":35,"nome":"Giovanni Trapattoni","annoNascita":1939,"eta2027":87,"categoria":"Sport"},
+        {"id":36,"nome":"Francis Ford Coppola","annoNascita":1939,"eta2027":87,"categoria":"Cinema, TV e Spettacolo"},
+        {"id":37,"nome":"Ian McKellen","annoNascita":1939,"eta2027":87,"categoria":"Cinema, TV e Spettacolo"},
+        {"id":38,"nome":"Romano Prodi","annoNascita":1939,"eta2027":87,"categoria":"Politica e Istituzioni"},
+        {"id":39,"nome":"Chuck Norris","annoNascita":1940,"eta2027":86,"categoria":"Cinema, TV e Spettacolo"},
+        {"id":40,"nome":"Mina","annoNascita":1940,"eta2027":86,"categoria":"Musica"},
+        {"id":41,"nome":"Al Pacino","annoNascita":1940,"eta2027":86,"categoria":"Cinema, TV e Spettacolo"},
+        {"id":42,"nome":"Ringo Starr","annoNascita":1940,"eta2027":86,"categoria":"Musica"},
+        {"id":43,"nome":"Dario Argento","annoNascita":1940,"eta2027":86,"categoria":"Cinema, TV e Spettacolo"},
+        {"id":44,"nome":"Hayao Miyazaki","annoNascita":1941,"eta2027":85,"categoria":"Cinema, TV e Spettacolo"},
+        {"id":45,"nome":"Bob Dylan","annoNascita":1941,"eta2027":85,"categoria":"Musica"},
+        {"id":46,"nome":"Sergio Mattarella","annoNascita":1941,"eta2027":85,"categoria":"Politica e Istituzioni"},
+        {"id":47,"nome":"Bernie Sanders","annoNascita":1941,"eta2027":85,"categoria":"Politica e Istituzioni"},
+        {"id":48,"nome":"Alex Ferguson","annoNascita":1941,"eta2027":85,"categoria":"Sport"},
+        {"id":49,"nome":"Dino Zoff","annoNascita":1942,"eta2027":84,"categoria":"Sport"},
+        {"id":50,"nome":"Paul McCartney","annoNascita":1942,"eta2027":84,"categoria":"Musica"},
+        {"id":51,"nome":"Harrison Ford","annoNascita":1942,"eta2027":84,"categoria":"Cinema, TV e Spettacolo"},
+        {"id":52,"nome":"Martin Scorsese","annoNascita":1942,"eta2027":84,"categoria":"Cinema, TV e Spettacolo"},
+        {"id":53,"nome":"Joe Biden","annoNascita":1942,"eta2027":84,"categoria":"Politica e Istituzioni"},
+        {"id":54,"nome":"Mick Jagger","annoNascita":1943,"eta2027":83,"categoria":"Musica"},
+        {"id":55,"nome":"Robert De Niro","annoNascita":1943,"eta2027":83,"categoria":"Cinema, TV e Spettacolo"},
+        {"id":56,"nome":"Gianni Rivera","annoNascita":1943,"eta2027":83,"categoria":"Sport"},
+        {"id":57,"nome":"Keith Richards","annoNascita":1943,"eta2027":83,"categoria":"Musica"},
+        {"id":58,"nome":"George Lucas","annoNascita":1944,"eta2027":82,"categoria":"Cinema, TV e Spettacolo"},
+        {"id":59,"nome":"Gianni Morandi","annoNascita":1944,"eta2027":82,"categoria":"Musica"},
+        {"id":60,"nome":"Donald Trump","annoNascita":1946,"eta2027":80,"categoria":"Politica e Istituzioni"},
+        {"id":61,"nome":"Elton John","annoNascita":1947,"eta2027":79,"categoria":"Musica"},
+        {"id":62,"nome":"Brian May","annoNascita":1947,"eta2027":79,"categoria":"Musica"},
+        {"id":63,"nome":"Arnold Schwarzenegger","annoNascita":1947,"eta2027":79,"categoria":"Cinema, TV e Spettacolo"},
+        {"id":64,"nome":"Mario Draghi","annoNascita":1947,"eta2027":79,"categoria":"Politica e Istituzioni"},
+        {"id":65,"nome":"Stephen King","annoNascita":1947,"eta2027":79,"categoria":"Cultura, Scienza e Imprenditoria"},
+        {"id":66,"nome":"Marcello Lippi","annoNascita":1948,"eta2027":78,"categoria":"Sport"},
+        {"id":67,"nome":"George R.R. Martin","annoNascita":1948,"eta2027":78,"categoria":"Cultura, Scienza e Imprenditoria"},
+        {"id":68,"nome":"Re Carlo III","annoNascita":1948,"eta2027":78,"categoria":"Politica e Istituzioni"},
+        {"id":69,"nome":"Samuel L. Jackson","annoNascita":1948,"eta2027":78,"categoria":"Cinema, TV e Spettacolo"},
+        {"id":70,"nome":"Antonello Venditti","annoNascita":1949,"eta2027":77,"categoria":"Musica"},
+        {"id":71,"nome":"Meryl Streep","annoNascita":1949,"eta2027":77,"categoria":"Cinema, TV e Spettacolo"},
+        {"id":72,"nome":"Bruce Springsteen","annoNascita":1949,"eta2027":77,"categoria":"Musica"},
+        {"id":73,"nome":"Benjamin Netanyahu","annoNascita":1949,"eta2027":77,"categoria":"Politica e Istituzioni"},
+        {"id":74,"nome":"Arsène Wenger","annoNascita":1949,"eta2027":77,"categoria":"Sport"},
+        {"id":75,"nome":"Stevie Wonder","annoNascita":1950,"eta2027":76,"categoria":"Musica"},
+        {"id":76,"nome":"Bill Murray","annoNascita":1950,"eta2027":76,"categoria":"Cinema, TV e Spettacolo"},
+        {"id":77,"nome":"Renato Zero","annoNascita":1950,"eta2027":76,"categoria":"Musica"},
+        {"id":78,"nome":"Carlo Verdone","annoNascita":1950,"eta2027":76,"categoria":"Cinema, TV e Spettacolo"},
+        {"id":79,"nome":"Vasco Rossi","annoNascita":1952,"eta2027":74,"categoria":"Musica"},
+        {"id":80,"nome":"Liam Neeson","annoNascita":1952,"eta2027":74,"categoria":"Cinema, TV e Spettacolo"},
+        {"id":81,"nome":"Vladimir Putin","annoNascita":1952,"eta2027":74,"categoria":"Politica e Istituzioni"},
+        {"id":82,"nome":"Roberto Benigni","annoNascita":1952,"eta2027":74,"categoria":"Cinema, TV e Spettacolo"},
+        {"id":83,"nome":"Pierce Brosnan","annoNascita":1953,"eta2027":73,"categoria":"Cinema, TV e Spettacolo"},
+        {"id":84,"nome":"Xi Jinping","annoNascita":1953,"eta2027":73,"categoria":"Politica e Istituzioni"},
+        {"id":85,"nome":"Oprah Winfrey","annoNascita":1954,"eta2027":72,"categoria":"Cinema, TV e Spettacolo"},
+        {"id":86,"nome":"Recep Tayyip Erdoğan","annoNascita":1954,"eta2027":72,"categoria":"Politica e Istituzioni"},
+        {"id":87,"nome":"Jackie Chan","annoNascita":1954,"eta2027":72,"categoria":"Cinema, TV e Spettacolo"},
+        {"id":88,"nome":"James Cameron","annoNascita":1954,"eta2027":72,"categoria":"Cinema, TV e Spettacolo"},
+        {"id":89,"nome":"Denzel Washington","annoNascita":1954,"eta2027":72,"categoria":"Cinema, TV e Spettacolo"},
+        {"id":90,"nome":"Bruce Willis","annoNascita":1955,"eta2027":71,"categoria":"Cinema, TV e Spettacolo"},
+        {"id":91,"nome":"Michel Platini","annoNascita":1955,"eta2027":71,"categoria":"Sport"},
+        {"id":92,"nome":"Zucchero Fornaciari","annoNascita":1955,"eta2027":71,"categoria":"Musica"},
+        {"id":93,"nome":"Bill Gates","annoNascita":1955,"eta2027":71,"categoria":"Cultura, Scienza e Imprenditoria"},
+        {"id":94,"nome":"Björn Borg","annoNascita":1956,"eta2027":70,"categoria":"Sport"},
+        {"id":95,"nome":"Tom Hanks","annoNascita":1956,"eta2027":70,"categoria":"Cinema, TV e Spettacolo"},
+        {"id":96,"nome":"Spike Lee","annoNascita":1957,"eta2027":69,"categoria":"Cinema, TV e Spettacolo"},
+        {"id":97,"nome":"Hans Zimmer","annoNascita":1957,"eta2027":69,"categoria":"Musica"},
+        {"id":98,"nome":"Gary Oldman","annoNascita":1958,"eta2027":68,"categoria":"Cinema, TV e Spettacolo"},
+        {"id":99,"nome":"Madonna","annoNascita":1958,"eta2027":68,"categoria":"Musica"},
+        {"id":100,"nome":"Tim Burton","annoNascita":1958,"eta2027":68,"categoria":"Cinema, TV e Spettacolo"},
+        {"id":101,"nome":"Carlo Ancelotti","annoNascita":1959,"eta2027":67,"categoria":"Sport"},
+        {"id":102,"nome":"Magic Johnson","annoNascita":1959,"eta2027":67,"categoria":"Sport"},
+        {"id":103,"nome":"Luciano Ligabue","annoNascita":1960,"eta2027":66,"categoria":"Musica"},
+        {"id":104,"nome":"Franco Baresi","annoNascita":1960,"eta2027":66,"categoria":"Sport"},
+        {"id":105,"nome":"Bono","annoNascita":1960,"eta2027":66,"categoria":"Musica"},
+        {"id":106,"nome":"George Clooney","annoNascita":1961,"eta2027":65,"categoria":"Cinema, TV e Spettacolo"},
+        {"id":107,"nome":"Barack Obama","annoNascita":1961,"eta2027":65,"categoria":"Politica e Istituzioni"},
+        {"id":108,"nome":"Jim Carrey","annoNascita":1962,"eta2027":64,"categoria":"Cinema, TV e Spettacolo"},
+        {"id":109,"nome":"Axl Rose","annoNascita":1962,"eta2027":64,"categoria":"Musica"},
+        {"id":110,"nome":"Tom Cruise","annoNascita":1962,"eta2027":64,"categoria":"Cinema, TV e Spettacolo"},
+        {"id":111,"nome":"José Mourinho","annoNascita":1963,"eta2027":63,"categoria":"Sport"},
+        {"id":112,"nome":"Michael Jordan","annoNascita":1963,"eta2027":63,"categoria":"Sport"},
+        {"id":113,"nome":"Quentin Tarantino","annoNascita":1963,"eta2027":63,"categoria":"Cinema, TV e Spettacolo"},
+        {"id":114,"nome":"Johnny Depp","annoNascita":1963,"eta2027":63,"categoria":"Cinema, TV e Spettacolo"},
+        {"id":115,"nome":"Eros Ramazzotti","annoNascita":1963,"eta2027":63,"categoria":"Musica"},
+        {"id":116,"nome":"Brad Pitt","annoNascita":1963,"eta2027":63,"categoria":"Cinema, TV e Spettacolo"},
+        {"id":117,"nome":"Nicolas Cage","annoNascita":1964,"eta2027":62,"categoria":"Cinema, TV e Spettacolo"},
+        {"id":118,"nome":"Jeff Bezos","annoNascita":1964,"eta2027":62,"categoria":"Cultura, Scienza e Imprenditoria"},
+        {"id":119,"nome":"Keanu Reeves","annoNascita":1964,"eta2027":62,"categoria":"Cinema, TV e Spettacolo"},
+        {"id":120,"nome":"Robert Downey Jr.","annoNascita":1965,"eta2027":61,"categoria":"Cinema, TV e Spettacolo"},
+        {"id":121,"nome":"J.K. Rowling","annoNascita":1965,"eta2027":61,"categoria":"Cultura, Scienza e Imprenditoria"},
+        {"id":122,"nome":"Charlie Sheen","annoNascita":1965,"eta2027":61,"categoria":"Cinema, TV e Spettacolo"},
+        {"id":123,"nome":"Mike Tyson","annoNascita":1966,"eta2027":60,"categoria":"Sport"},
+        {"id":124,"nome":"Jovanotti","annoNascita":1966,"eta2027":60,"categoria":"Musica"},
+        {"id":125,"nome":"Alberto Tomba","annoNascita":1966,"eta2027":60,"categoria":"Sport"},
+        {"id":126,"nome":"Roberto Baggio","annoNascita":1967,"eta2027":59,"categoria":"Sport"},
+        {"id":127,"nome":"Noel Gallagher","annoNascita":1967,"eta2027":59,"categoria":"Musica"},
+        {"id":128,"nome":"Nicole Kidman","annoNascita":1967,"eta2027":59,"categoria":"Cinema, TV e Spettacolo"},
+        {"id":129,"nome":"Céline Dion","annoNascita":1968,"eta2027":58,"categoria":"Musica"},
+        {"id":130,"nome":"Paolo Maldini","annoNascita":1968,"eta2027":58,"categoria":"Sport"},
+        {"id":131,"nome":"Will Smith","annoNascita":1968,"eta2027":58,"categoria":"Cinema, TV e Spettacolo"},
+        {"id":132,"nome":"Paolo Sorrentino","annoNascita":1970,"eta2027":56,"categoria":"Cinema, TV e Spettacolo"},
+        {"id":133,"nome":"Christopher Nolan","annoNascita":1970,"eta2027":56,"categoria":"Cinema, TV e Spettacolo"},
+        {"id":134,"nome":"Javier Milei","annoNascita":1970,"eta2027":56,"categoria":"Politica e Istituzioni"},
+        {"id":135,"nome":"Pep Guardiola","annoNascita":1971,"eta2027":55,"categoria":"Sport"},
+        {"id":136,"nome":"Elon Musk","annoNascita":1971,"eta2027":55,"categoria":"Cultura, Scienza e Imprenditoria"},
+        {"id":137,"nome":"Snoop Dogg","annoNascita":1971,"eta2027":55,"categoria":"Musica"},
+        {"id":138,"nome":"Dwayne \"The Rock\" Johnson","annoNascita":1972,"eta2027":54,"categoria":"Cinema, TV e Spettacolo"},
+        {"id":139,"nome":"Zinedine Zidane","annoNascita":1972,"eta2027":54,"categoria":"Sport"},
+        {"id":140,"nome":"Eminem","annoNascita":1972,"eta2027":54,"categoria":"Musica"},
+        {"id":141,"nome":"Matteo Salvini","annoNascita":1973,"eta2027":53,"categoria":"Politica e Istituzioni"},
+        {"id":142,"nome":"Christian Bale","annoNascita":1974,"eta2027":52,"categoria":"Cinema, TV e Spettacolo"},
+        {"id":143,"nome":"Laura Pausini","annoNascita":1974,"eta2027":52,"categoria":"Musica"},
+        {"id":144,"nome":"Alessandro Del Piero","annoNascita":1974,"eta2027":52,"categoria":"Sport"},
+        {"id":145,"nome":"Leonardo DiCaprio","annoNascita":1974,"eta2027":52,"categoria":"Cinema, TV e Spettacolo"},
+        {"id":146,"nome":"David Beckham","annoNascita":1975,"eta2027":51,"categoria":"Sport"},
+        {"id":147,"nome":"Angelina Jolie","annoNascita":1975,"eta2027":51,"categoria":"Cinema, TV e Spettacolo"},
+        {"id":148,"nome":"Tiger Woods","annoNascita":1975,"eta2027":51,"categoria":"Sport"},
+        {"id":149,"nome":"Cillian Murphy","annoNascita":1976,"eta2027":50,"categoria":"Cinema, TV e Spettacolo"},
+        {"id":150,"nome":"Francesco Totti","annoNascita":1976,"eta2027":50,"categoria":"Sport"},
+        {"id":151,"nome":"Giorgia Meloni","annoNascita":1977,"eta2027":49,"categoria":"Politica e Istituzioni"},
+        {"id":152,"nome":"Checco Zalone","annoNascita":1977,"eta2027":49,"categoria":"Cinema, TV e Spettacolo"},
+        {"id":153,"nome":"Kanye West","annoNascita":1977,"eta2027":49,"categoria":"Musica"},
+        {"id":154,"nome":"Emmanuel Macron","annoNascita":1977,"eta2027":49,"categoria":"Politica e Istituzioni"},
+        {"id":155,"nome":"Volodymyr Zelensky","annoNascita":1978,"eta2027":48,"categoria":"Politica e Istituzioni"},
+        {"id":156,"nome":"Gianluigi Buffon","annoNascita":1978,"eta2027":48,"categoria":"Sport"},
+        {"id":157,"nome":"Valentino Rossi","annoNascita":1979,"eta2027":47,"categoria":"Sport"},
+        {"id":158,"nome":"Marracash","annoNascita":1979,"eta2027":47,"categoria":"Musica"},
+        {"id":159,"nome":"Roberto Saviano","annoNascita":1979,"eta2027":47,"categoria":"Cultura, Scienza e Imprenditoria"},
+        {"id":160,"nome":"Macaulay Culkin","annoNascita":1980,"eta2027":46,"categoria":"Cinema, TV e Spettacolo"},
+        {"id":161,"nome":"Kim Kardashian","annoNascita":1980,"eta2027":46,"categoria":"Cinema, TV e Spettacolo"},
+        {"id":162,"nome":"Roger Federer","annoNascita":1981,"eta2027":45,"categoria":"Sport"},
+        {"id":163,"nome":"Beyoncé","annoNascita":1981,"eta2027":45,"categoria":"Musica"},
+        {"id":164,"nome":"Zlatan Ibrahimović","annoNascita":1981,"eta2027":45,"categoria":"Sport"},
+        {"id":165,"nome":"Britney Spears","annoNascita":1981,"eta2027":45,"categoria":"Musica"},
+        {"id":166,"nome":"Principe William","annoNascita":1982,"eta2027":44,"categoria":"Politica e Istituzioni"},
+        {"id":167,"nome":"Kim Jong-un","annoNascita":1984,"eta2027":42,"categoria":"Politica e Istituzioni"},
+        {"id":168,"nome":"Mark Zuckerberg","annoNascita":1984,"eta2027":42,"categoria":"Cultura, Scienza e Imprenditoria"},
+        {"id":169,"nome":"LeBron James","annoNascita":1984,"eta2027":42,"categoria":"Sport"},
+        {"id":170,"nome":"Lewis Hamilton","annoNascita":1985,"eta2027":41,"categoria":"Sport"},
+        {"id":171,"nome":"Cristiano Ronaldo","annoNascita":1985,"eta2027":41,"categoria":"Sport"},
+        {"id":172,"nome":"Sam Altman","annoNascita":1985,"eta2027":41,"categoria":"Cultura, Scienza e Imprenditoria"},
+        {"id":173,"nome":"Elly Schlein","annoNascita":1985,"eta2027":41,"categoria":"Politica e Istituzioni"},
+        {"id":174,"nome":"Lady Gaga","annoNascita":1986,"eta2027":40,"categoria":"Musica"},
+        {"id":175,"nome":"Rafael Nadal","annoNascita":1986,"eta2027":40,"categoria":"Sport"},
+        {"id":176,"nome":"Chiara Ferragni","annoNascita":1987,"eta2027":39,"categoria":"Cinema, TV e Spettacolo"},
+        {"id":177,"nome":"Novak Djokovic","annoNascita":1987,"eta2027":39,"categoria":"Sport"},
+        {"id":178,"nome":"Lionel Messi","annoNascita":1987,"eta2027":39,"categoria":"Sport"},
+        {"id":179,"nome":"Rihanna","annoNascita":1988,"eta2027":38,"categoria":"Musica"},
+        {"id":180,"nome":"Adele","annoNascita":1988,"eta2027":38,"categoria":"Musica"},
+        {"id":181,"nome":"Conor McGregor","annoNascita":1988,"eta2027":38,"categoria":"Sport"},
+        {"id":182,"nome":"Fedez","annoNascita":1989,"eta2027":37,"categoria":"Musica"},
+        {"id":183,"nome":"Taylor Swift","annoNascita":1989,"eta2027":37,"categoria":"Musica"},
+        {"id":184,"nome":"Emma Watson","annoNascita":1990,"eta2027":36,"categoria":"Cinema, TV e Spettacolo"},
+        {"id":185,"nome":"Ed Sheeran","annoNascita":1991,"eta2027":35,"categoria":"Musica"},
+        {"id":186,"nome":"Neymar","annoNascita":1992,"eta2027":34,"categoria":"Sport"},
+        {"id":187,"nome":"Sfera Ebbasta","annoNascita":1992,"eta2027":34,"categoria":"Musica"},
+        {"id":188,"nome":"Ariana Grande","annoNascita":1993,"eta2027":33,"categoria":"Musica"},
+        {"id":189,"nome":"Justin Bieber","annoNascita":1994,"eta2027":32,"categoria":"Musica"},
+        {"id":190,"nome":"Timothée Chalamet","annoNascita":1995,"eta2027":31,"categoria":"Cinema, TV e Spettacolo"},
+        {"id":191,"nome":"Zendaya","annoNascita":1996,"eta2027":30,"categoria":"Cinema, TV e Spettacolo"},
+        {"id":192,"nome":"Max Verstappen","annoNascita":1997,"eta2027":29,"categoria":"Sport"},
+        {"id":193,"nome":"Charles Leclerc","annoNascita":1997,"eta2027":29,"categoria":"Sport"},
+        {"id":194,"nome":"MrBeast","annoNascita":1998,"eta2027":28,"categoria":"Cinema, TV e Spettacolo"},
+        {"id":195,"nome":"Kylian Mbappé","annoNascita":1998,"eta2027":28,"categoria":"Sport"},
+        {"id":196,"nome":"Damiano David","annoNascita":1999,"eta2027":27,"categoria":"Musica"},
+        {"id":197,"nome":"Erling Haaland","annoNascita":2000,"eta2027":26,"categoria":"Sport"},
+        {"id":198,"nome":"Jannik Sinner","annoNascita":2001,"eta2027":25,"categoria":"Sport"},
+        {"id":199,"nome":"Billie Eilish","annoNascita":2001,"eta2027":25,"categoria":"Musica"},
+        {"id":200,"nome":"Greta Thunberg","annoNascita":2003,"eta2027":23,"categoria":"Cultura, Scienza e Imprenditoria"}
+      ];
+
+      const CANDIDATES_MAP = new Map(CANDIDATES_DB.map((c) => [c.nome.toLowerCase(), c]));
+      const CATEGORIES = [
+        'Politica e Istituzioni',
+        'Cinema, TV e Spettacolo',
+        'Musica',
+        'Sport',
+        'Cultura, Scienza e Imprenditoria'
+      ];
+
+      const candidatesDatalist = document.getElementById('candidatesDatalist');
+      candidatesDatalist.innerHTML = CANDIDATES_DB
+        .map((c) => `<option value="${c.nome.replace(/"/g, '&quot;')}">${c.eta2027} anni · ${c.categoria}</option>`)
+        .join('');
+
+      const squadNameInput = document.getElementById('squadNameInput');
+      const rosterTbody = document.getElementById('rosterTbody');
+      const benchRowBox = document.getElementById('benchRowBox');
+      const benchName = document.getElementById('benchName');
+      const benchAge = document.getElementById('benchAge');
+      const benchCat = document.getElementById('benchCat');
+      const rosterAgeSumEl = document.getElementById('rosterAgeSum');
+      const rosterAgeAvgEl = document.getElementById('rosterAgeAvg');
+      const bloodMeterFill = document.getElementById('bloodMeterFill');
+      const chkCount = document.getElementById('chkCount');
+      const chkCap = document.getElementById('chkCap');
+      const chkUnder60 = document.getElementById('chkUnder60');
+      const chkCapitano = document.getElementById('chkCapitano');
+      const chkBench = document.getElementById('chkBench');
+      const catPills = Array.from(document.querySelectorAll('[data-cat-pill]'));
+      const diagnosticsBox = document.getElementById('diagnosticsBox');
+      const diagnosticsList = document.getElementById('diagnosticsList');
+      const copyFeedbackBox = document.getElementById('copyFeedbackBox');
+      const copyFeedbackMsg = document.getElementById('copyFeedbackMsg');
+      const copyPreviewPre = document.getElementById('copyPreviewPre');
+      const vhsToast = document.getElementById('vhsToast');
+
+      let toastTimer = null;
+      function showToast(msg, isError = false) {
+        vhsToast.textContent = msg;
+        vhsToast.classList.toggle('error', isError);
+        vhsToast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => vhsToast.classList.remove('show'), 3800);
+      }
+
+      function copyToClipboard(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        let ok = false;
+        try {
+          ok = document.execCommand('copy');
+        } catch (err) {
+          ok = false;
+        }
+        document.body.removeChild(ta);
+        if (!ok && navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).catch(() => {});
+        }
+      }
+
+      function attachAutocomplete(nameInput, ageInput, catSelect) {
+        nameInput.addEventListener('change', () => {
+          const match = CANDIDATES_MAP.get(nameInput.value.trim().toLowerCase());
+          if (match) {
+            if (!ageInput.value) ageInput.value = match.eta2027;
+            if (!catSelect.value) catSelect.value = match.categoria;
+            evaluateRoster(false);
+          }
+        });
+      }
+
+      function buildRosterRows() {
+        rosterTbody.innerHTML = '';
+        for (let i = 1; i <= 12; i++) {
+          const tr = document.createElement('tr');
+          const options = `<option value="">-- Seleziona --</option>` +
+            CATEGORIES.map((c) => `<option value="${c}">${c}</option>`).join('');
+          tr.innerHTML = `
+            <td style="font-family:var(--font-mono);color:var(--pumpkin);">#${String(i).padStart(2, '0')}</td>
+            <td><input type="text" list="candidatesDatalist" class="roster-input r-name" placeholder="Nome titolare ${i}" /></td>
+            <td><input type="number" class="roster-input r-age" min="18" max="120" placeholder="Età" /></td>
+            <td><select class="roster-select r-cat">${options}</select></td>
+            <td style="text-align:center;"><input type="radio" name="rosterCaptain" class="r-cap" value="${i}" aria-label="Capitano ${i}" /></td>
+          `;
+          rosterTbody.appendChild(tr);
+          attachAutocomplete(tr.querySelector('.r-name'), tr.querySelector('.r-age'), tr.querySelector('.r-cat'));
+        }
+        rosterTbody.querySelectorAll('input, select').forEach((el) => {
+          el.addEventListener('input', () => evaluateRoster(false));
+          el.addEventListener('change', () => evaluateRoster(false));
+        });
+      }
+
+      attachAutocomplete(benchName, benchAge, benchCat);
+      [benchName, benchAge, benchCat].forEach((el) => {
+        el.addEventListener('input', () => evaluateRoster(false));
+        el.addEventListener('change', () => evaluateRoster(false));
+      });
+
+      function getRosterState() {
+        const rows = Array.from(rosterTbody.querySelectorAll('tr'));
+        const starters = [];
+        const errors = [];
+        const errorRowIndices = new Set();
+        const seenNames = new Map();
+
+        let filledCount = 0;
+        let ageSum = 0;
+        let ageCount = 0;
+        let hasUnder60 = false;
+        const catsCovered = new Set();
+        let hasCaptain = false;
+
+        rows.forEach((row, idx) => {
+          const num = idx + 1;
+          const name = row.querySelector('.r-name').value.trim();
+          const rawAge = row.querySelector('.r-age').value.trim();
+          const ageVal = parseInt(rawAge, 10);
+          const validAge = rawAge !== '' && !isNaN(ageVal) && ageVal >= 1 && ageVal <= 125;
+          const cat = row.querySelector('.r-cat').value;
+          const isCap = row.querySelector('.r-cap').checked;
+
+          starters.push({ idx: num, name, age: validAge ? ageVal : null, cat, isCap, row });
+
+          if (!name) {
+            errors.push(`Titolare #${num}: manca il nome.`);
+            errorRowIndices.add(idx);
+          } else {
+            const key = name.toLowerCase();
+            if (seenNames.has(key)) {
+              errors.push(`Nome duplicato: "${name}" (già presente in ${seenNames.get(key)}).`);
+              errorRowIndices.add(idx);
+            } else {
+              seenNames.set(key, `Titolare #${num}`);
+            }
+          }
+
+          if (!validAge) {
+            errors.push(`Titolare #${num}: età mancante o non valida.`);
+            errorRowIndices.add(idx);
+          } else {
+            ageSum += ageVal;
+            ageCount++;
+            if (ageVal <= 59) hasUnder60 = true;
+          }
+
+          if (!cat) {
+            errors.push(`Titolare #${num}: manca la categoria.`);
+            errorRowIndices.add(idx);
+          } else {
+            catsCovered.add(cat);
+          }
+
+          if (name && validAge && cat) filledCount++;
+          if (isCap) hasCaptain = true;
+        });
+
+        const avgNum = ageCount > 0 ? ageSum / ageCount : 0;
+        if (ageSum > 950) {
+          errors.unshift(`Tetto anagrafico superato: somma ${ageSum}/950 anni — Media età ${avgNum.toFixed(1).replace('.', ',')} anni (massimo consentito: 79,17 anni).`);
+        }
+        if (!hasUnder60) {
+          errors.push('Obbligo Under 60 non rispettato: serve almeno 1 titolare con età ≤ 59 anni.');
+        }
+
+        const missingCats = CATEGORIES.filter((c) => !catsCovered.has(c));
+        if (missingCats.length > 0) {
+          errors.push(`Categorie obbligatorie scoperte: ${missingCats.join(', ')}.`);
+        }
+        if (!hasCaptain) {
+          errors.push('Nessun Capitano selezionato tra i 12 titolari.');
+        }
+
+        const bName = benchName.value.trim();
+        const bAgeRaw = benchAge.value.trim();
+        const bAgeVal = parseInt(bAgeRaw, 10);
+        const bAgeValid = bAgeRaw !== '' && !isNaN(bAgeVal) && bAgeVal >= 1 && bAgeVal <= 125;
+        const bCat = benchCat.value;
+        let benchError = false;
+
+        if (!bName || !bAgeValid || !bCat) {
+          errors.push('Panchinaro (Riserva): inserisci nome, età valida e categoria.');
+          benchError = true;
+        } else if (seenNames.has(bName.toLowerCase())) {
+          errors.push(`Nome duplicato: il Panchinaro "${bName}" è già presente in ${seenNames.get(bName.toLowerCase())}.`);
+          benchError = true;
+        }
+
+        return {
+          starters,
+          bench: { name: bName, age: bAgeValid ? bAgeVal : null, cat: bCat, complete: !benchError },
+          filledCount,
+          ageSum,
+          ageCount,
+          avgNum,
+          hasUnder60,
+          catsCovered,
+          hasCaptain,
+          errors,
+          errorRowIndices,
+          benchError,
+          isValid: errors.length === 0
+        };
+      }
+
+      function evaluateRoster(showDiagnostics = false) {
+        const st = getRosterState();
+        const avgStr = st.ageCount > 0 ? st.avgNum.toFixed(1).replace('.', ',') : '0,0';
+        rosterAgeSumEl.textContent = `${st.ageSum} / 950 anni`;
+        rosterAgeSumEl.style.color = st.ageSum > 950 ? 'var(--blood-bright)' : 'var(--miasma)';
+        rosterAgeAvgEl.textContent = `${avgStr} anni`;
+        rosterAgeAvgEl.style.color = st.avgNum > 79.17 ? 'var(--blood-bright)' : 'var(--crt-cream)';
+
+        const pct = Math.min(100, Math.round((st.ageSum / 950) * 100));
+        bloodMeterFill.style.width = `${pct}%`;
+        bloodMeterFill.classList.remove('warning', 'danger');
+        if (st.ageSum > 950) bloodMeterFill.classList.add('danger');
+        else if (st.ageSum >= 880) bloodMeterFill.classList.add('warning');
+
+        const setPill = (el, ok, text) => {
+          el.classList.toggle('ok', ok);
+          el.textContent = (ok ? '✓ ' : '✗ ') + text;
+        };
+
+        setPill(chkCount, st.filledCount === 12, `${st.filledCount}/12 Titolari`);
+        setPill(chkCap, st.ageSum <= 950, 'Max 950 Anni');
+        setPill(chkUnder60, st.hasUnder60, 'Almeno 1 Under 60 (≤59)');
+        setPill(chkCapitano, st.hasCaptain, 'Capitano designato');
+        setPill(chkBench, st.bench.complete, 'Panchinaro inserito');
+
+        catPills.forEach((pill) => {
+          const cat = pill.dataset.catPill;
+          const covered = st.catsCovered.has(cat);
+          const shortLabel = pill.textContent.replace(/^[✓✗]\s*/, '');
+          setPill(pill, covered, shortLabel);
+        });
+
+        st.starters.forEach((s, idx) => {
+          s.row.classList.toggle('row-error', showDiagnostics && st.errorRowIndices.has(idx));
+        });
+        benchRowBox.classList.toggle('row-error', showDiagnostics && st.benchError);
+
+        if (showDiagnostics && !st.isValid) {
+          diagnosticsList.innerHTML = st.errors.map((err) => `<li>${err}</li>`).join('');
+          diagnosticsBox.classList.add('show');
+        } else if (st.isValid) {
+          diagnosticsBox.classList.remove('show');
+        }
+
+        return st;
+      }
+
+      function formatRosterText(st) {
+        const squad = squadNameInput.value.trim() || 'Squadra senza nome';
+        const avgStr = st.ageCount > 0 ? st.avgNum.toFixed(1).replace('.', ',') : '0,0';
+        const lines = [
+          '🪦 FANTAMORTO 2027 — ROSA UFFICIALE',
+          `🏷️ Partecipante/Squadra: ${squad}`,
+          '',
+          '📋 12 TITOLARI:'
+        ];
+        st.starters.forEach((s) => {
+          const cap = s.isCap ? ' ★ [CAPITANO]' : '';
+          lines.push(`${String(s.idx).padStart(2, '0')}. ${s.name} (${s.age} anni) - ${s.cat}${cap}`);
+        });
+        lines.push('');
+        lines.push(`🩸 Somma Età (12 Titolari): ${st.ageSum}/950 anni | Media Età: ${avgStr} anni | Under 60: OK | Categorie: 5/5`);
+        lines.push(`🪑 PANCHINARO (Riserva - fuori Salary Cap): ${st.bench.name} (${st.bench.age} anni) - ${st.bench.cat}`);
+        return lines.join('\n');
+      }
+
+      function validateAndCopy(customSuccessToast) {
+        const st = evaluateRoster(true);
+        if (!st.isValid) {
+          copyFeedbackBox.style.display = 'none';
+          showToast(`⚠️ Rosa non valida: ${st.errors.length} errori rilevati!`, true);
+          diagnosticsBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          return false;
+        }
+        const text = formatRosterText(st);
+        copyToClipboard(text);
+        copyFeedbackBox.style.display = 'block';
+        copyFeedbackBox.classList.remove('error');
+        copyFeedbackMsg.style.color = 'var(--miasma)';
+        copyFeedbackMsg.textContent = '✅ ROSA VALIDA COPIATA NEGLI APPUNTI! Incollala su WhatsApp/Telegram per inviarla all\'Admin.';
+        copyPreviewPre.style.display = 'block';
+        copyPreviewPre.textContent = text;
+        showToast(customSuccessToast || '✅ ROSA COPIATA NEGLI APPUNTI!');
+        return true;
+      }
+
+      function shuffleArray(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      function smartCompleteRoster() {
+        const st = getRosterState();
+        const usedNames = new Set();
+        const coveredCats = new Set();
+        let currentAgeSum = 0;
+        let hasUnder60 = false;
+        const missingStarterRows = [];
+
+        st.starters.forEach((s) => {
+          if (s.name) usedNames.add(s.name.toLowerCase());
+          if (s.name && s.age !== null && s.cat) {
+            currentAgeSum += s.age;
+            coveredCats.add(s.cat);
+            if (s.age <= 59) hasUnder60 = true;
+          } else {
+            missingStarterRows.push(s.row);
+          }
+        });
+
+        if (st.bench.name) usedNames.add(st.bench.name.toLowerCase());
+
+        const pickCandidate = (filterFn) => {
+          const pool = shuffleArray(CANDIDATES_DB).filter((c) => !usedNames.has(c.nome.toLowerCase()) && filterFn(c));
+          return pool.length > 0 ? pool[0] : null;
+        };
+
+        let slotsLeft = missingStarterRows.length;
+        const missingCats = CATEGORIES.filter((c) => !coveredCats.has(c));
+
+        missingStarterRows.forEach((row) => {
+          const minFutureAge = (slotsLeft - 1) * 25;
+          const maxAllowedAge = Math.max(23, 950 - currentAgeSum - minFutureAge);
+          const needCat = missingCats.length > 0 ? missingCats.shift() : null;
+          const mustUnder60 = !hasUnder60 && slotsLeft === 1;
+
+          let picked = null;
+          if (needCat && (!hasUnder60 || mustUnder60)) {
+            picked = pickCandidate((c) => c.categoria === needCat && c.eta2027 <= Math.min(59, maxAllowedAge));
+          }
+          if (!picked && needCat) {
+            picked = pickCandidate((c) => c.categoria === needCat && c.eta2027 <= maxAllowedAge);
+          }
+          if (!picked && (!hasUnder60 && (mustUnder60 || Math.random() < 0.35))) {
+            picked = pickCandidate((c) => c.eta2027 <= Math.min(59, maxAllowedAge));
+          }
+          if (!picked) {
+            picked = pickCandidate((c) => c.eta2027 <= maxAllowedAge);
+          }
+          if (!picked) {
+            picked = pickCandidate(() => true);
+          }
+
+          if (picked) {
+            row.querySelector('.r-name').value = picked.nome;
+            row.querySelector('.r-age').value = picked.eta2027;
+            row.querySelector('.r-cat').value = picked.categoria;
+            usedNames.add(picked.nome.toLowerCase());
+            currentAgeSum += picked.eta2027;
+            if (picked.eta2027 <= 59) hasUnder60 = true;
+          }
+          slotsLeft--;
+        });
+
+        // Completa il panchinaro se mancante o incompleto
+        if (!st.bench.complete) {
+          const benchPick = pickCandidate(() => true);
+          if (benchPick) {
+            benchName.value = benchPick.nome;
+            benchAge.value = benchPick.eta2027;
+            benchCat.value = benchPick.categoria;
+            usedNames.add(benchPick.nome.toLowerCase());
+          }
+        }
+
+        // Assegna un Capitano casuale se non ancora selezionato
+        if (!st.hasCaptain) {
+          const radios = Array.from(rosterTbody.querySelectorAll('.r-cap'));
+          const randRadio = radios[Math.floor(Math.random() * radios.length)];
+          if (randRadio) randRadio.checked = true;
+        }
+
+        if (!squadNameInput.value.trim()) {
+          squadNameInput.value = 'Squadra Fantarpalcio 2027';
+        }
+
+        validateAndCopy('✅ Rosa completata dai 200 candidati e copiata negli appunti!');
+      }
+
+      document.getElementById('copyRosterBtn').addEventListener('click', () => validateAndCopy());
+      document.getElementById('loadDemoRosterBtn').addEventListener('click', smartCompleteRoster);
+
+      document.getElementById('clearRosterBtn').addEventListener('click', () => {
+        squadNameInput.value = '';
+        rosterTbody.querySelectorAll('input[type="text"], input[type="number"]').forEach((i) => (i.value = ''));
+        rosterTbody.querySelectorAll('select').forEach((s) => (s.value = ''));
+        rosterTbody.querySelectorAll('input[type="radio"]').forEach((r) => (r.checked = false));
+        benchName.value = '';
+        benchAge.value = '';
+        benchCat.value = '';
+        diagnosticsBox.classList.remove('show');
+        copyFeedbackBox.style.display = 'none';
+        evaluateRoster(false);
+      });
+
+      buildRosterRows();
+      evaluateRoster(false);
+
+      /* ----------------------------------------------------------------------
+         5. SIMULATORE FAKE NEWS MODAL (ART. 4.2)
+         ---------------------------------------------------------------------- */
+      const fakeNewsSimBtn = document.getElementById('fakeNewsSimBtn');
+      const fakeNewsModal = document.getElementById('fakeNewsModal');
+      const closeFakeNewsBtn = document.getElementById('closeFakeNewsBtn');
+
+      function closeFakeNewsModal() {
+        fakeNewsModal.classList.remove('open');
+      }
+
+      if (fakeNewsSimBtn && fakeNewsModal && closeFakeNewsBtn) {
+        fakeNewsSimBtn.addEventListener('click', () => {
+          fakeNewsModal.classList.add('open');
+          if (vhsEnabled) {
+            document.body.classList.remove('tracking-glitch');
+            void document.body.offsetWidth;
+            document.body.classList.add('tracking-glitch');
+            setTimeout(() => document.body.classList.remove('tracking-glitch'), 700);
+          }
+        });
+
+        closeFakeNewsBtn.addEventListener('click', closeFakeNewsModal);
+
+        fakeNewsModal.addEventListener('click', (e) => {
+          if (e.target === fakeNewsModal) closeFakeNewsModal();
+        });
+
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && fakeNewsModal.classList.contains('open')) {
+            closeFakeNewsModal();
+          }
+        });
+      }
+
+      /* ----------------------------------------------------------------------
+         6. SCHEDE INTERATTIVE (TABS) ART. 5
+         ---------------------------------------------------------------------- */
+      const tabBtns = Array.from(document.querySelectorAll('.tab-btn'));
+      const tabPanels = Array.from(document.querySelectorAll('.tab-panel'));
+
+      function activateTab(targetId) {
+        if (!targetId) return;
+        tabBtns.forEach((b) => b.classList.toggle('active', b.dataset.tab === targetId));
+        tabPanels.forEach((p) => p.classList.toggle('active', p.id === targetId));
+      }
+
+      tabBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activateTab(btn.dataset.tab);
+        });
+      });
+
+      /* ----------------------------------------------------------------------
+         7. NAVIGAZIONE ANCORE & RIMANDI ALLE REGOLE (OFFSET DINAMICO MOBILE)
+         ---------------------------------------------------------------------- */
+      function scrollToTargetBelowNavbar(targetEl, highlight = false) {
+        if (!targetEl) return;
+        if (targetEl.id === 'top') {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          return;
+        }
+        const offset = updateNavOffset();
+        const targetTop = targetEl.getBoundingClientRect().top + window.scrollY - offset;
+        window.scrollTo({ top: Math.max(0, targetTop), behavior: 'smooth' });
+
+        if (highlight) {
+          targetEl.classList.remove('rule-jump-highlight');
+          void targetEl.offsetWidth;
+          targetEl.classList.add('rule-jump-highlight');
+          setTimeout(() => targetEl.classList.remove('rule-jump-highlight'), 1800);
+        }
+      }
+
+      document.querySelectorAll('a[href^="#"]').forEach((link) => {
+        link.addEventListener('click', (e) => {
+          const hash = link.getAttribute('href');
+          if (!hash || hash === '#') return;
+          const targetEl = document.querySelector(hash);
+          if (!targetEl) return;
+
+          e.preventDefault();
+
+          const tabToOpen = link.dataset.openTab;
+          if (tabToOpen) {
+            activateTab(tabToOpen);
+          }
+
+          const isRuleRef = link.classList.contains('rule-ref-link');
+          if (targetEl.classList.contains('clause-card')) {
+            targetEl.classList.remove('hidden-by-search');
+            setClauseState(targetEl, true);
+          } else if (targetEl.classList.contains('vhs-card')) {
+            targetEl.classList.add('open');
+          }
+
+          requestAnimationFrame(() => {
+            scrollToTargetBelowNavbar(targetEl, isRuleRef);
+          });
+
+          if (history.replaceState) {
+            history.replaceState(null, '', hash);
+          }
+        });
+      });
+
+      /* ----------------------------------------------------------------------
+         8. CARTE VHS ESPANDIBILI BONUS & MALUS (ART. 6)
+         ---------------------------------------------------------------------- */
+      const vhsCards = Array.from(document.querySelectorAll('.vhs-card'));
+      vhsCards.forEach((card) => {
+        const toggleCard = () => card.classList.toggle('open');
+        card.addEventListener('click', toggleCard);
+        card.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            toggleCard();
+          }
+        });
+      });
+
+      /* ----------------------------------------------------------------------
+         9. CALCOLATORE PUNTEGGIO MIETITORE (ART. 5 & ART. 6)
+         ---------------------------------------------------------------------- */
+      const calcAgeRange = document.getElementById('calcAgeRange');
+      const calcAgeNum = document.getElementById('calcAgeNum');
+      const calcAgeBracket = document.getElementById('calcAgeBracket');
+      const calcPeriod = document.getElementById('calcPeriod');
+      const calcTeams = document.getElementById('calcTeams');
+      const calcSummerSub = document.getElementById('calcSummerSub');
+      const summerSubNotice = document.getElementById('summerSubNotice');
+      const calcCaptain = document.getElementById('calcCaptain');
+      const bonusChecks = Array.from(document.querySelectorAll('.bonus-chk'));
+      const malusChecks = Array.from(document.querySelectorAll('.malus-chk-input'));
+      const ledFormulaLine = document.getElementById('ledFormulaLine');
+      const ledExtraLine = document.getElementById('ledExtraLine');
+      const ledFinalTotal = document.getElementById('ledFinalTotal');
+      const loadOfficialExampleBtn = document.getElementById('loadOfficialExampleBtn');
+
+      function getBasePointsByAge(age) {
+        if (age <= 39) return { pts: 100, label: 'Fino a 39 anni' };
+        if (age <= 49) return { pts: 80, label: '40–49 anni' };
+        if (age <= 59) return { pts: 65, label: '50–59 anni' };
+        if (age <= 69) return { pts: 50, label: '60–69 anni' };
+        if (age <= 79) return { pts: 35, label: '70–79 anni' };
+        if (age <= 89) return { pts: 20, label: '80–89 anni' };
+        if (age <= 99) return { pts: 10, label: '90–99 anni' };
+        return { pts: 5, label: '100 anni e oltre' };
+      }
+
+      function getExclusivityMultiplier(teamsVal, isSummerSub) {
+        const map = { 1: 1.25, 2: 1.0, 3: 0.8, 4: 0.65, 5: 0.5 };
+        let mult = map[teamsVal] ?? 1.0;
+        let capped = false;
+        if (isSummerSub && mult > 1.0) {
+          mult = 1.0;
+          capped = true;
+        }
+        return { mult, capped };
+      }
+
+      function formatItDec(num) {
+        return Number(num.toFixed(3)).toString().replace('.', ',');
+      }
+
+      function recalculateScore() {
+        try {
+          let age = parseInt(calcAgeNum.value, 10);
+          if (isNaN(age)) age = 76;
+          age = Math.max(18, Math.min(115, age));
+
+          const baseInfo = getBasePointsByAge(age);
+          calcAgeBracket.textContent = `Fascia ${baseInfo.label} → ${baseInfo.pts} punti base`;
+
+          const temporalBonus = parseInt(calcPeriod.value, 10) || 0;
+          const teamsVal = parseInt(calcTeams.value, 10) || 1;
+          const { mult: exclMult, capped } = getExclusivityMultiplier(teamsVal, calcSummerSub.checked);
+          summerSubNotice.style.display = capped ? 'block' : 'none';
+
+          const isCaptain = calcCaptain.checked;
+          const capMult = isCaptain ? 1.5 : 1.0;
+
+          const rawOrdinary = (baseInfo.pts + temporalBonus) * exclMult * capMult;
+          const roundedOrdinary = Math.round(rawOrdinary + 1e-9);
+
+          let bonusSum = 0;
+          bonusChecks.forEach((chk) => {
+            if (chk.checked) bonusSum += parseInt(chk.dataset.pts, 10) || 0;
+          });
+
+          let malusSum = 0;
+          malusChecks.forEach((chk) => {
+            if (chk.checked) malusSum += parseInt(chk.dataset.pts, 10) || 0;
+          });
+
+          const finalTotal = roundedOrdinary + bonusSum + malusSum;
+
+          const capStr = isCaptain ? ' × 1,50' : '';
+          ledFormulaLine.textContent =
+            `Calcolo Ordinario: (${baseInfo.pts} + ${temporalBonus}) × ${formatItDec(exclMult)}${capStr} = ${formatItDec(rawOrdinary)} → Arrotondato: ${roundedOrdinary} pt`;
+          ledExtraLine.textContent =
+            `Bonus Speciali: +${bonusSum} pt | Malus: ${malusSum} pt`;
+          ledFinalTotal.textContent = `${finalTotal} PUNTI`;
+        } catch (err) {
+          console.error('Errore nel calcolo punteggio:', err);
+        }
+      }
+
+      if (calcAgeRange && calcAgeNum) {
+        calcAgeRange.addEventListener('input', () => {
+          calcAgeNum.value = calcAgeRange.value;
+          recalculateScore();
+        });
+
+        calcAgeNum.addEventListener('input', () => {
+          const val = parseInt(calcAgeNum.value, 10);
+          if (!isNaN(val)) {
+            calcAgeRange.value = Math.max(18, Math.min(115, val));
+          }
+          recalculateScore();
+        });
+
+        [calcPeriod, calcTeams, calcSummerSub, calcCaptain, ...bonusChecks, ...malusChecks].forEach((el) => {
+          el.addEventListener('change', recalculateScore);
+        });
+
+        if (loadOfficialExampleBtn) {
+          loadOfficialExampleBtn.addEventListener('click', () => {
+            calcAgeRange.value = 76;
+            calcAgeNum.value = 76;
+            calcPeriod.selectedIndex = 4; // Zona Cesarini (+20)
+            calcTeams.value = '1';
+            calcSummerSub.checked = false;
+            calcCaptain.checked = true;
+            bonusChecks.forEach((chk) => {
+              chk.checked = chk.id === 'bFesta' || chk.id === 'bSilenzio';
+            });
+            malusChecks.forEach((chk) => {
+              chk.checked = false;
+            });
+            recalculateScore();
+            showToast('📼 Esempio Ufficiale caricato: 118 punti!');
+          });
+        }
+
+        recalculateScore();
+      }
+    })();
+  </script>
+</body>
+</html>
